@@ -47,7 +47,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: false
-          script: flutter drive --profile --driver=test_driver/perf_driver.dart --target=integration_test/scroll_perf_test.dart 2>&1 | tee perf-log.txt
+          script: flutter drive --profile --no-dds --driver=test_driver/perf_driver.dart --target=integration_test/scroll_perf_test.dart 2>&1 | tee perf-log.txt
 
       - name: Publish report to ci-logs branch
         if: always()
