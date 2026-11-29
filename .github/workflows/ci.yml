@@ -106,6 +106,8 @@ jobs:
       # elsewhere. Measured in perf.yml: no janky frames while scrolling,
       # against 8% of frames over 33 ms with CanvasKit alone.
       - run: flutter build web --release --wasm --base-href /karyad-app/ --no-web-resources-cdn
+      - name: Stamp the offline cache with this build
+        run: sed -i "s/^const VERSION = 'dev';/const VERSION = '${GITHUB_SHA::12}';/" build/web/karyad_sw.js && grep -q "${GITHUB_SHA::12}" build/web/karyad_sw.js
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -65,6 +65,12 @@
       var splash = document.getElementById('karyad-splash');
       if (splash) splash.remove();
     });
+    // Offline copy of the app for fast repeat visits (web/karyad_sw.js).
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('karyad_sw.js').catch(function () {});
+      });
+    }
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
