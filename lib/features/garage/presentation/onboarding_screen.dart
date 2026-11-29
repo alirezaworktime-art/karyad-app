@@ -362,68 +362,80 @@ class _ModelStepState extends State<_ModelStep> {
       body: SafeArea(
         top: false,
         child: ResponsiveBody(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-            children: [
-              const _Progress(step: 1),
-              const SizedBox(height: 18),
-              Text(
-                'ماشینت چیه؟',
-                style: text.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                key: const Key('model-search'),
-                autofocus: false,
-                onChanged: (v) => setState(() => _query = v),
-                decoration: const InputDecoration(
-                  prefixIcon: Icon(Icons.search),
-                  hintText: 'جستجو: پراید، ۲۰۶، دنا…',
-                ),
-              ),
-              const SizedBox(height: 14),
-              if (_query.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8, right: 4),
-                  child: Text(
-                    'پرتکرارها',
-                    style: text.bodySmall?.copyWith(color: BrandColors.muted),
-                  ),
-                ),
-              if (models.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 32),
-                  child: Text(
-                    'این مدل رو هنوز نداریم. پایین «ماشینم تو فهرست نیست» رو '
-                    'بزن؛ روغن و بیمه و معاینه‌ی فنیش رو یادت میندازیم.',
-                    textAlign: TextAlign.center,
-                    style: text.bodyMedium?.copyWith(color: BrandColors.muted),
-                  ),
-                ),
-              if (models.isNotEmpty)
-                Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      for (var i = 0; i < models.length; i++) ...[
-                        if (i > 0) const Divider(),
-                        _ModelTile(
-                          model: models[i].$1,
-                          maker: models[i].$2,
-                          onTap: () => widget.onPick(models[i].$1.id),
+          // Slivers so only the model tiles on screen are built and painted;
+          // the list is the longest scroll in the app.
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.list(
+                  children: [
+                    const _Progress(step: 1),
+                    const SizedBox(height: 18),
+                    Text(
+                      'ماشینت چیه؟',
+                      style: text.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      key: const Key('model-search'),
+                      autofocus: false,
+                      onChanged: (v) => setState(() => _query = v),
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.search),
+                        hintText: 'جستجو: پراید، ۲۰۶، دنا…',
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    if (_query.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8, right: 4),
+                        child: Text(
+                          'پرتکرارها',
+                          style: text.bodySmall?.copyWith(
+                            color: BrandColors.muted,
+                          ),
                         ),
-                      ],
-                    ],
+                      ),
+                    if (models.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 32),
+                        child: Text(
+                          'این مدل رو هنوز نداریم. پایین «ماشینم تو فهرست نیست» رو '
+                          'بزن؛ روغن و بیمه و معاینه‌ی فنیش رو یادت میندازیم.',
+                          textAlign: TextAlign.center,
+                          style: text.bodyMedium?.copyWith(
+                            color: BrandColors.muted,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.separated(
+                  itemCount: models.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 8),
+                  itemBuilder: (_, i) => _ModelTile(
+                    model: models[i].$1,
+                    maker: models[i].$2,
+                    onTap: () => widget.onPick(models[i].$1.id),
                   ),
                 ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                key: const Key('other-model'),
-                onPressed: () => widget.onPick(Catalog.otherModelId),
-                icon: const Icon(Icons.help_outline),
-                label: const Text('ماشینم تو فهرست نیست'),
+              ),
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                sliver: SliverToBoxAdapter(
+                  child: OutlinedButton.icon(
+                    key: const Key('other-model'),
+                    onPressed: () => widget.onPick(Catalog.otherModelId),
+                    icon: const Icon(Icons.help_outline),
+                    label: const Text('ماشینم تو فهرست نیست'),
+                  ),
+                ),
               ),
             ],
           ),
@@ -450,6 +462,12 @@ class _ModelTile extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       minTileHeight: 64,
+      tileColor: Colors.white,
+      // Each tile draws its own rounded border: no clipping layer needed.
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: BrandColors.violetBorder),
+      ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14),
       leading: CarIllustration(
         bodyType: BodyTypes.of(model.id),
