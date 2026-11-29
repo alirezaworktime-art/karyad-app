@@ -1,0 +1,4 @@
+{"label":"canvaskit","renderer":"[\"canvaskit:dart2js\",\"undefined:undefined\"]","loadMs":3532,"frames":716,"avgMs":"29.0","p50":"33.3","p90":"33.4","p99":"50.0","over33ms":106}
+{"label":"wasm","renderer":"[\"skwasm:dart2wasm\",\"canvaskit:dart2js\"]","loadMs":2631,"frames":717,"avgMs":"18.2","p50":"16.7","p90":"16.8","p99":"33.4","over33ms":12}
+42M	../../build/web-js
+45M	../../build/web-wasm
