@@ -58,6 +58,28 @@ void main() {
     }
   }
 
+  // Calibration: a plain list, to separate the emulator's own cost from ours.
+  testWidgets('control', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ListView.builder(
+            itemCount: 200,
+            itemBuilder: (_, i) => ListTile(
+              title: Text('ردیف شماره $i'),
+              subtitle: const Text('یک متن کوتاه برای آزمایش'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await binding.watchPerformance(
+      () => flingUpAndDown(tester),
+      reportKey: 'control',
+    );
+  });
+
   testWidgets('model list', (tester) async {
     await app(tester);
     await tester.tap(find.text('شروع کنیم'));
