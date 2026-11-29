@@ -101,7 +101,11 @@ jobs:
 
       # Bundle the rendering engine instead of loading it from Google's CDN,
       # which is unreliable from Iran.
-      - run: flutter build web --release --base-href /karyad-app/ --no-web-resources-cdn
+      # --wasm uses the Skwasm renderer where the browser supports WasmGC
+      # (current Chrome, Edge, Firefox, Safari) and falls back to CanvasKit
+      # elsewhere. Measured in perf.yml: no janky frames while scrolling,
+      # against 8% of frames over 33 ms with CanvasKit alone.
+      - run: flutter build web --release --wasm --base-href /karyad-app/ --no-web-resources-cdn
 
       - uses: actions/upload-pages-artifact@v3
         with:

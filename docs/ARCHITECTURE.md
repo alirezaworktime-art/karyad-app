@@ -121,6 +121,15 @@ records; removing the last one starts over.
 UI text is casual spoken Persian («رو»، «می‌شه»، «اگه»), short, and talks
 to the user directly. Tab names and part names stay in standard form.
 
+## Performance
+
+`perf.yml` (runs on `perf/**` branches or by hand) measures scrolling:
+frame build/raster times on an Android emulator in profile mode (with a
+plain-list control, since the emulator's software GPU sets a high floor),
+and web frame intervals in headless Chrome for the CanvasKit and Wasm
+builds. Long lists are built lazily with slivers; the web ships the Wasm
+build.
+
 ## Storage safety
 
 The garage is one JSON document with a copy of the previous save. If the
