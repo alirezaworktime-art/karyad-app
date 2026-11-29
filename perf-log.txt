@@ -1,0 +1,172 @@
+Resolving dependencies...
+Downloading packages...
+  material_color_utilities 0.13.0 (0.13.1 available)
+  test_api 0.7.14 (0.7.15 available)
+  vector_math 2.4.3 (2.4.4 available)
+Got dependencies!
+3 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Running Gradle task 'assembleProfile'...                        
+Loading package information...                                                  
+Loading local repository...                                                     
+[                                       ] 3% Loading local repository...        
+[                                       ] 3% Fetch remote repository...         
+[=                                      ] 3% Fetch remote repository...         
+[=                                      ] 4% Fetch remote repository...         
+[=                                      ] 5% Fetch remote repository...         
+[==                                     ] 5% Fetch remote repository...         
+[==                                     ] 6% Fetch remote repository...         
+[==                                     ] 7% Fetch remote repository...         
+[==                                     ] 7% Computing updates...               
+[===                                    ] 8% Computing updates...               
+[===                                    ] 10% Computing updates...              
+[===                                    ] 10% Installing NDK (Side by side) 28.2
+[===                                    ] 10% Downloading android-ndk-r28c-linux
+[====                                   ] 10% Downloading android-ndk-r28c-linux
+[====                                   ] 11% Downloading android-ndk-r28c-linux
+[====                                   ] 12% Downloading android-ndk-r28c-linux
+[=====                                  ] 13% Downloading android-ndk-r28c-linux
+[=====                                  ] 14% Downloading android-ndk-r28c-linux
+[=====                                  ] 15% Downloading android-ndk-r28c-linux
+[======                                 ] 15% Downloading android-ndk-r28c-linux
+[======                                 ] 16% Downloading android-ndk-r28c-linux
+[======                                 ] 17% Downloading android-ndk-r28c-linux
+[=======                                ] 18% Downloading android-ndk-r28c-linux
+[=======                                ] 19% Downloading android-ndk-r28c-linux
+[=======                                ] 20% Downloading android-ndk-r28c-linux
+[========                               ] 20% Downloading android-ndk-r28c-linux
+[========                               ] 21% Downloading android-ndk-r28c-linux
+[========                               ] 22% Downloading android-ndk-r28c-linux
+[=========                              ] 23% Downloading android-ndk-r28c-linux
+[=========                              ] 24% Downloading android-ndk-r28c-linux
+[=========                              ] 25% Downloading android-ndk-r28c-linux
+[==========                             ] 25% Downloading android-ndk-r28c-linux
+[==========                             ] 26% Downloading android-ndk-r28c-linux
+[==========                             ] 27% Downloading android-ndk-r28c-linux
+[===========                            ] 28% Downloading android-ndk-r28c-linux
+[===========                            ] 29% Downloading android-ndk-r28c-linux
+[===========                            ] 30% Downloading android-ndk-r28c-linux
+[============                           ] 30% Downloading android-ndk-r28c-linux
+[============                           ] 31% Downloading android-ndk-r28c-linux
+[============                           ] 32% Downloading android-ndk-r28c-linux
+[============                           ] 33% Downloading android-ndk-r28c-linux
+[============                           ] 33% Unzipping...                      
+[============                           ] 33% Unzipping... android-ndk-r28c/    
+[============                           ] 33% Unzipping... android-ndk-r28c/READ
+[=============                          ] 33% Unzipping... android-ndk-r28c/READ
+[=============                          ] 33% Unzipping... android-ndk-r28c/meta
+[=============                          ] 33% Unzipping... android-ndk-r28c/shad
+[=============                          ] 33% Unzipping... android-ndk-r28c/ndk-
+[=============                          ] 33% Unzipping... android-ndk-r28c/wrap
+[=============                          ] 33% Unzipping... android-ndk-r28c/ndk-
+[=============                          ] 33% Unzipping... android-ndk-r28c/tool
+[=============                          ] 34% Unzipping... android-ndk-r28c/tool
+[=============                          ] 35% Unzipping... android-ndk-r28c/tool
+[==============                         ] 35% Unzipping... android-ndk-r28c/tool
+[==============                         ] 36% Unzipping... android-ndk-r28c/tool
+[==============                         ] 37% Unzipping... android-ndk-r28c/tool
+[===============                        ] 38% Unzipping... android-ndk-r28c/tool
+[===============                        ] 39% Unzipping... android-ndk-r28c/tool
+[===============                        ] 40% Unzipping... android-ndk-r28c/tool
+[================                       ] 40% Unzipping... android-ndk-r28c/tool
+[================                       ] 41% Unzipping... android-ndk-r28c/tool
+[================                       ] 42% Unzipping... android-ndk-r28c/tool
+[=================                      ] 43% Unzipping... android-ndk-r28c/tool
+[=================                      ] 44% Unzipping... android-ndk-r28c/tool
+[=================                      ] 45% Unzipping... android-ndk-r28c/tool
+[==================                     ] 45% Unzipping... android-ndk-r28c/tool
+[==================                     ] 46% Unzipping... android-ndk-r28c/tool
+[==================                     ] 47% Unzipping... android-ndk-r28c/tool
+[===================                    ] 48% Unzipping... android-ndk-r28c/tool
+[===================                    ] 49% Unzipping... android-ndk-r28c/tool
+[===================                    ] 50% Unzipping... android-ndk-r28c/tool
+[====================                   ] 50% Unzipping... android-ndk-r28c/tool
+[====================                   ] 51% Unzipping... android-ndk-r28c/tool
+[====================                   ] 52% Unzipping... android-ndk-r28c/tool
+[=====================                  ] 53% Unzipping... android-ndk-r28c/tool
+[=====================                  ] 54% Unzipping... android-ndk-r28c/tool
+[=====================                  ] 54% Unzipping... android-ndk-r28c/buil
+[=====================                  ] 54% Unzipping... android-ndk-r28c/sour
+[=====================                  ] 54% Unzipping... android-ndk-r28c/NOTI
+[=====================                  ] 54% Unzipping... android-ndk-r28c/ndk-
+[=====================                  ] 54% Unzipping... android-ndk-r28c/NOTI
+[=====================                  ] 54% Unzipping... android-ndk-r28c/pyth
+[=====================                  ] 54% Unzipping... android-ndk-r28c/preb
+[=====================                  ] 54% Unzipping... android-ndk-r28c/ndk-
+[=====================                  ] 54% Unzipping... android-ndk-r28c/sour
+[=====================                  ] 54% Unzipping... android-ndk-r28c/simp
+[=====================                  ] 55% Unzipping... android-ndk-r28c/simp
+[=====================                  ] 55% Unzipping... android-ndk-r28c/CHAN
+[=======================================] 100% Unzipping... android-ndk-r28c/CHA
+
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+Running Gradle task 'assembleProfile'...                          276.4s
+✓ Built build/app/outputs/flutter-apk/app-profile.apk (34.8MB)
+Installing build/app/outputs/flutter-apk/app-profile.apk...        259ms
+W/ir.karyad.app( 5999): Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (unsupported,test-api, reflection, allowed)
+W/ir.karyad.app( 5999): Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (unsupported, reflection, allowed)
+W/ir.karyad.app( 5999): Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (unsupported, reflection, allowed)
+W/ir.karyad.app( 5999): Accessing hidden method Landroid/util/LongArray;->get(I)J (unsupported, reflection, allowed)
+D/CompatibilityChangeReporter( 5999): Compat change id reported: 237531167; UID 10192; state: DISABLED
+W/OpenGLRenderer( 5999): Unknown dataspace 0
+I/Choreographer( 5999): Skipped 101 frames!  The application may be doing too much work on its main thread.
+W/OpenGLRenderer( 5999): Failed to initialize 101010-2 format, error = EGL_SUCCESS
+I/Gralloc4( 5999): mapper 4.x is not supported
+VMServiceFlutterDriver: Connecting to Flutter application at http://127.0.0.1:40579/LsnGhh2mTQs=/
+VMServiceFlutterDriver: Isolate found with number: 8982539748306451
+VMServiceFlutterDriver: Isolate 8982539748306451 is runnable.
+VMServiceFlutterDriver: Isolate is paused at start.
+VMServiceFlutterDriver: Attempting to resume isolate
+I/flutter ( 5999): 00:00 +0: control
+VMServiceFlutterDriver: Connected to Flutter application.
+D/EGL_emulation( 5999): app_time_stats: avg=762.05ms min=34.11ms max=2082.08ms count=3
+D/ProfileInstaller( 5999): Installing profile for ir.karyad.app
+D/EGL_emulation( 5999): app_time_stats: avg=46.24ms min=18.95ms max=118.25ms count=20
+D/EGL_emulation( 5999): app_time_stats: avg=66.30ms min=14.78ms max=117.58ms count=15
+D/EGL_emulation( 5999): app_time_stats: avg=66.37ms min=23.28ms max=117.81ms count=14
+D/EGL_emulation( 5999): app_time_stats: avg=44.45ms min=19.17ms max=121.03ms count=20
+D/EGL_emulation( 5999): app_time_stats: avg=76.38ms min=10.48ms max=117.11ms count=13
+D/EGL_emulation( 5999): app_time_stats: avg=57.44ms min=15.21ms max=116.55ms count=16
+D/EGL_emulation( 5999): app_time_stats: avg=52.02ms min=9.92ms max=117.07ms count=18
+D/EGL_emulation( 5999): app_time_stats: avg=92.10ms min=14.41ms max=119.65ms count=11
+D/EGL_emulation( 5999): app_time_stats: avg=47.70ms min=13.15ms max=120.02ms count=20
+I/flutter ( 5999): 00:12 +1: model list
+D/EGL_emulation( 5999): app_time_stats: avg=213.08ms min=11.61ms max=902.07ms count=8
+D/EGL_emulation( 5999): app_time_stats: avg=678.80ms min=22.13ms max=1955.54ms count=3
+D/EGL_emulation( 5999): app_time_stats: avg=53.08ms min=18.61ms max=115.64ms count=19
+D/EGL_emulation( 5999): app_time_stats: avg=53.81ms min=22.88ms max=120.18ms count=18
+D/EGL_emulation( 5999): app_time_stats: avg=90.88ms min=28.35ms max=119.14ms count=11
+D/EGL_emulation( 5999): app_time_stats: avg=50.64ms min=20.15ms max=117.44ms count=20
+D/EGL_emulation( 5999): app_time_stats: avg=68.77ms min=15.76ms max=118.72ms count=14
+D/EGL_emulation( 5999): app_time_stats: avg=63.59ms min=22.12ms max=116.76ms count=15
+D/EGL_emulation( 5999): app_time_stats: avg=57.46ms min=23.37ms max=122.22ms count=18
+D/EGL_emulation( 5999): app_time_stats: avg=93.95ms min=37.08ms max=118.92ms count=11
+D/EGL_emulation( 5999): app_time_stats: avg=47.28ms min=23.78ms max=117.81ms count=20
+I/flutter ( 5999): 00:25 +2: home
+D/EGL_emulation( 5999): app_time_stats: avg=346.03ms min=60.26ms max=2018.79ms count=8
+D/EGL_emulation( 5999): app_time_stats: avg=55.20ms min=16.04ms max=206.61ms count=19
+D/EGL_emulation( 5999): app_time_stats: avg=56.35ms min=20.84ms max=108.88ms count=19
+D/EGL_emulation( 5999): app_time_stats: avg=56.96ms min=19.58ms max=147.23ms count=17
+D/EGL_emulation( 5999): app_time_stats: avg=65.43ms min=25.93ms max=153.41ms count=15
+D/EGL_emulation( 5999): app_time_stats: avg=66.53ms min=29.23ms max=149.17ms count=15
+D/EGL_emulation( 5999): app_time_stats: avg=50.66ms min=20.28ms max=147.55ms count=21
+D/EGL_emulation( 5999): app_time_stats: avg=50.41ms min=13.14ms max=118.96ms count=19
+I/flutter ( 5999): 00:35 +3: history
+D/EGL_emulation( 5999): app_time_stats: avg=96.62ms min=45.54ms max=144.04ms count=11
+D/EGL_emulation( 5999): app_time_stats: avg=496.90ms min=114.83ms max=2020.17ms count=5
+D/EGL_emulation( 5999): app_time_stats: avg=48.07ms min=19.92ms max=146.52ms count=19
+D/EGL_emulation( 5999): app_time_stats: avg=46.76ms min=21.86ms max=145.38ms count=21
+D/EGL_emulation( 5999): app_time_stats: avg=49.23ms min=12.73ms max=136.97ms count=21
+D/EGL_emulation( 5999): app_time_stats: avg=45.82ms min=12.32ms max=114.43ms count=21
+D/EGL_emulation( 5999): app_time_stats: avg=54.93ms min=14.99ms max=145.66ms count=17
+D/EGL_emulation( 5999): app_time_stats: avg=55.38ms min=21.86ms max=117.83ms count=17
+D/EGL_emulation( 5999): app_time_stats: avg=58.73ms min=15.35ms max=139.13ms count=16
+I/flutter ( 5999): 00:46 +4: (tearDownAll)
+I/flutter ( 5999): 00:46 +5: All tests passed!
+All tests passed.
