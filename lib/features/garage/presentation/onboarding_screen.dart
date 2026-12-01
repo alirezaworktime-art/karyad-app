@@ -172,98 +172,170 @@ class _WelcomeStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      backgroundColor: Colors.white,
       body: SafeArea(
         child: ResponsiveBody(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: KaryadLogo(size: 56),
-                ),
-                const SizedBox(height: 24),
-                Container(
-                  padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
-                  decoration: BoxDecoration(
-                    color: BrandColors.violetLight,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
+          child: CustomScrollView(
+            slivers: [
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const CarIllustration(
-                        bodyType: BodyType.sedan,
-                        color: BrandColors.violet,
-                        width: 260,
-                      ),
-                      const SizedBox(height: 10),
                       Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
+                        padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
+                          color: BrandColors.stage,
+                          borderRadius: BorderRadius.circular(28),
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
+                        child: Column(
                           children: [
-                            Flexible(
-                              child: Text(
-                                'تعویض روغن بعدی',
-                                overflow: TextOverflow.ellipsis,
-                                style: text.bodySmall?.copyWith(
-                                  color: BrandColors.muted,
-                                ),
-                              ),
+                            const Align(
+                              alignment: AlignmentDirectional.centerStart,
+                              child: KaryadLogo(size: 44),
                             ),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: Text(
-                                'در ۷۲٬۰۰۰',
-                                overflow: TextOverflow.ellipsis,
-                                style: text.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                ),
+                            const SizedBox(height: 8),
+                            const CarIllustration(
+                              bodyType: BodyType.sedan,
+                              color: Color(0xFFF4F1FA),
+                              width: 270,
+                            ),
+                            const SizedBox(height: 12),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 10,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  const Icon(
+                                    Icons.oil_barrel_outlined,
+                                    size: 20,
+                                    color: BrandColors.violet,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Flexible(
+                                    child: Text(
+                                      'تعویض روغن بعدی',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.bodySmall?.copyWith(
+                                        color: BrandColors.muted,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Flexible(
+                                    child: Text(
+                                      'در ۷۲٬۰۰۰',
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.titleMedium?.copyWith(
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ],
                         ),
                       ),
+                      const SizedBox(height: 24),
+                      Text(
+                        'دیگه سرویس ماشینت یادت نمی‌ره',
+                        style: text.headlineSmall?.copyWith(
+                          fontWeight: FontWeight.w800,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      const _Feature(
+                        icon: Icons.menu_book_outlined,
+                        title: 'طبق دفترچه‌ی کارخونه',
+                        body: 'هر قطعه رو تو چه کیلومتری و تا کِی باید عوض کنی.',
+                      ),
+                      const _Feature(
+                        icon: Icons.notifications_active_outlined,
+                        title: 'به‌موقع خبرت می‌کنیم',
+                        body: 'سرویس، بیمه و معاینه‌ی فنی، قبل از اینکه دیر بشه.',
+                      ),
+                      const _Feature(
+                        icon: Icons.lock_outline,
+                        title: 'فقط رو گوشی خودت',
+                        body: 'بدون ثبت‌نام و شماره تلفن، بدون اینترنت هم کار می‌کنه.',
+                      ),
+                      const Spacer(),
+                      const SizedBox(height: 16),
+                      FilledButton(
+                        onPressed: onStart,
+                        child: const Text('شروع کنیم'),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        'یه دقیقه بیشتر طول نمی‌کشه',
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(
+                          color: BrandColors.muted,
+                        ),
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 28),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Feature extends StatelessWidget {
+  const _Feature({required this.icon, required this.title, required this.body});
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: BrandColors.violetLight,
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(icon, size: 20, color: BrandColors.violet),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Text(
-                  'دیگه سرویس ماشینت یادت نمی‌ره',
-                  style: text.headlineMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    height: 1.45,
-                  ),
+                  title,
+                  style: text.titleSmall?.copyWith(fontWeight: FontWeight.w800),
                 ),
-                const SizedBox(height: 10),
                 Text(
-                  'طبق دفترچه‌ی کارخونه بهت می‌گیم هر قطعه رو تو چه کیلومتری و تا کِی باید عوض کنی.',
-                  style: text.bodyLarge?.copyWith(color: BrandColors.muted),
-                ),
-                const Spacer(),
-                FilledButton(
-                  onPressed: onStart,
-                  child: const Text('شروع کنیم'),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  'یه دقیقه بیشتر طول نمی‌کشه · بدون ثبت‌نام و شماره تلفن',
-                  textAlign: TextAlign.center,
+                  body,
                   style: text.bodySmall?.copyWith(color: BrandColors.muted),
                 ),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -12,6 +12,7 @@ import 'emergency_sheet.dart';
 import 'service_sheets.dart';
 import 'vehicle_switcher.dart';
 import 'widgets/car_illustration.dart';
+import 'widgets/maintenance_visuals.dart';
 
 /// What the user opens the app for: when the next service is, in km and
 /// date they can check against the dashboard and calendar.
@@ -38,9 +39,23 @@ class HomeTab extends StatelessWidget {
             ? 'بازدید ${partName(d.partId)}'
             : partName(d.partId);
 
+        final all = plan?.all ?? const <MaintenanceDue>[];
+        int count(DueStatus s) => all.where((d) => d.status == s).length;
+        void logVisit([List<String> parts = const []]) => showVisitSheet(
+          context,
+          controller: controller,
+          vehicle: vehicle,
+          preselected: parts,
+        );
+        void newReading() => showReadingSheet(
+          context,
+          controller: controller,
+          vehicle: vehicle,
+        );
+
         return ResponsiveBody(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
               Row(
                 children: [
@@ -62,26 +77,21 @@ class HomeTab extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
-              _CarCard(
+              const SizedBox(height: 10),
+              _CarStage(
                 vehicle: vehicle,
                 name: controller.displayName(vehicle),
+                makerName: maker?.nameFa,
                 now: controller.now,
-                onNewReading: () => showReadingSheet(
-                  context,
-                  controller: controller,
-                  vehicle: vehicle,
-                ),
+                overdue: count(DueStatus.overdue),
+                dueSoon: count(DueStatus.dueSoon),
+                ok: count(DueStatus.ok),
+                onNewReading: newReading,
+                onLogVisit: logVisit,
               ),
               if (controller.readingIsStale(vehicle)) ...[
                 const SizedBox(height: 12),
-                _ReadingPrompt(
-                  onTap: () => showReadingSheet(
-                    context,
-                    controller: controller,
-                    vehicle: vehicle,
-                  ),
-                ),
+                _ReadingPrompt(onTap: newReading),
               ],
               for (final status in controller.documentsToRenew(vehicle)) ...[
                 const SizedBox(height: 12),
@@ -96,52 +106,33 @@ class HomeTab extends StatelessWidget {
                 ),
               ],
               if (plan?.nextVisit != null) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
                 _NextVisitCard(
                   visit: plan!.nextVisit!,
                   odometerKm: plan.odometerKm,
                   learnedDailyKm: vehicle.learnedDailyKm,
                   now: controller.now,
                   dueName: dueName,
-                  onDone: () => showVisitSheet(
-                    context,
-                    controller: controller,
-                    vehicle: vehicle,
-                    preselected: [
-                      for (final d in plan.nextVisit!.items) d.partId,
-                    ],
-                  ),
+                  onDone: () => logVisit([
+                    for (final d in plan.nextVisit!.items) d.partId,
+                  ]),
                 ),
               ],
               if (plan != null && plan.later.isNotEmpty) ...[
                 const SizedBox(height: 24),
-                Text(
-                  'بعدی‌ها',
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'یکی رو قبلاً عوض کردی؟ روش بزن ثبتش کنیم.',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: BrandColors.muted),
-                ),
-                const SizedBox(height: 8),
-                Card(
-                  clipBehavior: Clip.antiAlias,
+                const SectionTitle('بعدی‌ها', trailing: 'عوضش کردی؟ بزن روش'),
+                Surface(
+                  padding: EdgeInsets.zero,
                   child: Column(
                     children: [
                       for (var i = 0; i < plan.later.length; i++) ...[
-                        if (i > 0) const Divider(),
+                        if (i > 0)
+                          const Divider(indent: 72, endIndent: 16),
                         _LaterRow(
                           due: plan.later[i],
                           name: dueName(plan.later[i]),
-                          onTap: () => showVisitSheet(
-                            context,
-                            controller: controller,
-                            vehicle: vehicle,
-                            preselected: [plan.later[i].partId],
-                          ),
+                          odometerKm: plan.odometerKm,
+                          onTap: () => logVisit([plan.later[i].partId]),
                         ),
                       ],
                     ],
@@ -149,18 +140,14 @@ class HomeTab extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 24),
-              Text(
-                'بیمه و معاینه‌ی فنی',
-                style: Theme.of(context).textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 8),
-              Card(
-                clipBehavior: Clip.antiAlias,
-                child: Column(
-                  children: [
-                    for (final document in VehicleDocument.values)
-                      _DocumentRow(
+              const SectionTitle('بیمه و معاینه‌ی فنی'),
+              Row(
+                children: [
+                  for (final document in VehicleDocument.values) ...[
+                    if (document != VehicleDocument.values.first)
+                      const SizedBox(width: 12),
+                    Expanded(
+                      child: _DocumentTile(
                         document: document,
                         status: controller
                             .documentsFor(vehicle)
@@ -173,17 +160,31 @@ class HomeTab extends StatelessWidget {
                           document,
                         ),
                       ),
+                    ),
                   ],
-                ),
+                ],
               ),
               if (group != null)
                 Padding(
-                  padding: const EdgeInsets.only(top: 20),
-                  child: Text(
-                    'زمان‌ها طبق ${group.sourceFa}'
-                    '${vehicle.usesSevereSchedule ? ' (شرایط سخت)' : ''}.',
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: BrandColors.muted),
+                  padding: const EdgeInsets.fromLTRB(4, 20, 4, 0),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.menu_book_outlined,
+                        size: 16,
+                        color: BrandColors.muted,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          'زمان‌ها طبق ${group.sourceFa}'
+                          '${vehicle.usesSevereSchedule ? ' (شرایط سخت)' : ''}.',
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: BrandColors.muted),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
             ],
@@ -221,20 +222,49 @@ class _VehicleSwitcherButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
-      key: const Key('vehicle-switcher'),
-      onPressed: onPressed,
-      style: TextButton.styleFrom(
-        foregroundColor: BrandColors.violet,
-        textStyle: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(fontWeight: FontWeight.w800),
-      ),
-      icon: Icon(count > 1 ? Icons.swap_horiz : Icons.add_circle_outline),
-      label: Text(
-        count > 1
-            ? '$name · ${PersianFormat.number(count)} ماشین'
-            : 'افزودن ماشین',
-        overflow: TextOverflow.ellipsis,
+    return Material(
+      color: Colors.white,
+      shape: const StadiumBorder(),
+      child: InkWell(
+        key: const Key('vehicle-switcher'),
+        customBorder: const StadiumBorder(),
+        onTap: onPressed,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  count > 1 ? Icons.directions_car_filled : Icons.add,
+                  size: 20,
+                  color: BrandColors.violet,
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    count > 1
+                        ? '$name · ${PersianFormat.number(count)} ماشین'
+                        : 'افزودن ماشین',
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      color: BrandColors.ink,
+                    ),
+                  ),
+                ),
+                if (count > 1)
+                  const Icon(
+                    Icons.expand_more,
+                    size: 20,
+                    color: BrandColors.muted,
+                  ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -247,89 +277,274 @@ class _SosButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Tooltip(
-      message: 'امداد خودرو',
-      child: OutlinedButton(
-        onPressed: onPressed,
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(56, 44),
-          foregroundColor: BrandColors.danger,
-          side: const BorderSide(color: BrandColors.danger, width: 1.5),
-          shape: const StadiumBorder(),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+    return FilledButton.icon(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(44, 44),
+        backgroundColor: BrandColors.dangerBg,
+        foregroundColor: BrandColors.danger,
+        shape: const StadiumBorder(),
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        textStyle: const TextStyle(
+          fontFamily: AppTheme.fontFamily,
+          fontWeight: FontWeight.w800,
+          fontSize: 14,
         ),
-        child: const Text('امداد'),
       ),
+      icon: const Icon(Icons.sos, size: 20),
+      label: const Text('امداد'),
     );
   }
 }
 
-class _CarCard extends StatelessWidget {
-  const _CarCard({
+/// The car on a dark "stage", its odometer, a health summary and the two
+/// things people do most: enter a reading, log a service.
+class _CarStage extends StatelessWidget {
+  const _CarStage({
     required this.vehicle,
     required this.name,
+    required this.makerName,
     required this.now,
+    required this.overdue,
+    required this.dueSoon,
+    required this.ok,
     required this.onNewReading,
+    required this.onLogVisit,
   });
 
   final Vehicle vehicle;
   final String name;
+  final String? makerName;
   final DateTime now;
+  final int overdue;
+  final int dueSoon;
+  final int ok;
   final VoidCallback onNewReading;
+  final VoidCallback onLogVisit;
 
   @override
   Widget build(BuildContext context) {
-    final text = Theme.of(context).textTheme;
     final reading = vehicle.lastReading;
     final daysAgo = MaintenancePlanner.daysBetween(reading.date, now);
+    final light = Colors.white.withValues(alpha: 0.72);
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
       decoration: BoxDecoration(
-        color: BrandColors.violetLight,
-        borderRadius: BorderRadius.circular(24),
+        color: BrandColors.stage,
+        borderRadius: BorderRadius.circular(28),
       ),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CarIllustration(
-            bodyType: vehicle.shape,
-            color: Color(vehicle.color.argb),
-            taxiSign: vehicle.usage == VehicleUsage.work,
-            width: 250,
-            semanticLabel: '$name ${vehicle.color.nameFa}',
-          ),
-          const SizedBox(height: 4),
-          Text(
-            name,
-            style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text.rich(
-                TextSpan(
-                  text: 'کیلومترشمار ',
-                  style: text.bodyMedium?.copyWith(color: BrandColors.muted),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    TextSpan(
-                      text: PersianFormat.number(reading.km),
+                    Text(
+                      name,
                       style: const TextStyle(
-                        color: BrandColors.ink,
-                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                    TextSpan(text: ' · ${PersianFormat.daysFromNow(-daysAgo)}'),
+                    if (makerName != null)
+                      Text(
+                        '$makerName · ${vehicle.color.nameFa}',
+                        style: TextStyle(color: light, fontSize: 13),
+                      ),
                   ],
                 ),
               ),
-              TextButton(
-                onPressed: onNewReading,
-                child: const Text('ثبت جدید'),
+              _HealthDots(overdue: overdue, dueSoon: dueSoon, ok: ok),
+            ],
+          ),
+          const SizedBox(height: 6),
+          // A soft floor under the car gives it somewhere to stand.
+          Stack(
+            alignment: Alignment.bottomCenter,
+            children: [
+              Container(
+                width: 240,
+                height: 26,
+                margin: const EdgeInsets.only(bottom: 2),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.07),
+                  borderRadius: const BorderRadius.all(Radius.elliptical(120, 13)),
+                ),
+              ),
+              CarIllustration(
+                bodyType: vehicle.shape,
+                color: Color(vehicle.color.argb),
+                taxiSign: vehicle.usage == VehicleUsage.work,
+                width: 260,
+                semanticLabel: '$name ${vehicle.color.nameFa}',
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'کیلومترشمار',
+                      style: TextStyle(color: light, fontSize: 12),
+                    ),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(
+                            text: PersianFormat.number(reading.km),
+                            style: const TextStyle(
+                              fontSize: 30,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white,
+                              height: 1.2,
+                            ),
+                          ),
+                          TextSpan(
+                            text: '  کیلومتر',
+                            style: TextStyle(color: light, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      'ثبت شده ${PersianFormat.daysFromNow(-daysAgo)}',
+                      style: TextStyle(color: light, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _StageAction(
+                  icon: Icons.speed,
+                  label: 'ثبت کیلومتر',
+                  onTap: onNewReading,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _StageAction(
+                  icon: Icons.build_circle_outlined,
+                  label: 'ثبت سرویس',
+                  onTap: onLogVisit,
+                ),
               ),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StageAction extends StatelessWidget {
+  const _StageAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: SizedBox(
+          height: 52,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 20),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Three counters: overdue, due soon, fine.
+class _HealthDots extends StatelessWidget {
+  const _HealthDots({
+    required this.overdue,
+    required this.dueSoon,
+    required this.ok,
+  });
+
+  final int overdue;
+  final int dueSoon;
+  final int ok;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget dot(int n, Color color, String label) => Semantics(
+      label: '${PersianFormat.number(n)} $label',
+      excludeSemantics: true,
+      child: Container(
+        margin: const EdgeInsetsDirectional.only(start: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.1),
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 8,
+              height: 8,
+              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+            ),
+            const SizedBox(width: 5),
+            Text(
+              PersianFormat.number(n),
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (overdue > 0) dot(overdue, const Color(0xFFFF7A6B), 'کار عقب‌افتاده'),
+        if (dueSoon > 0) dot(dueSoon, BrandColors.amber, 'کار نزدیک'),
+        dot(ok, const Color(0xFF5FD39A), 'کار مرتب'),
+      ],
     );
   }
 }
@@ -342,14 +557,13 @@ class _ReadingPrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: BrandColors.amberBg,
-        borderRadius: BorderRadius.circular(18),
-      ),
+    return Surface(
+      color: BrandColors.amberBg,
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       child: Row(
         children: [
+          const Icon(Icons.speed, color: BrandColors.amberText),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -401,118 +615,142 @@ class _NextVisitCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final status = visit.status;
-    final (heading, headingColor) = switch (status) {
-      DueStatus.overdue => ('وقت سرویس رسیده', BrandColors.danger),
-      DueStatus.dueSoon => ('سرویس نزدیکه', BrandColors.amberText),
-      DueStatus.ok => ('سرویس بعدی', BrandColors.violet),
+    final style = StatusStyle.of(status);
+    final heading = switch (status) {
+      DueStatus.overdue => 'وقت سرویس رسیده',
+      DueStatus.dueSoon => 'سرویس نزدیکه',
+      DueStatus.ok => 'سرویس بعدی',
     };
     final km = visit.dueKm;
     final date = visit.dueDate;
     final lead = visit.lead;
     final pace = learnedDailyKm;
     final kmLeft = km == null ? null : km - odometerKm;
+    final accent = status == DueStatus.ok ? BrandColors.violet : style.foreground;
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              heading,
-              style: text.titleSmall?.copyWith(
-                color: headingColor,
-                fontWeight: FontWeight.w700,
+    return Surface(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
               ),
-            ),
-            const SizedBox(height: 6),
-            if (km != null)
-              Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(
-                      text: 'در  ',
-                      style: text.titleMedium?.copyWith(
-                        color: BrandColors.muted,
-                      ),
-                    ),
-                    TextSpan(
-                      text: PersianFormat.number(km),
-                      style: text.displaySmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: BrandColors.ink,
-                      ),
-                    ),
-                    TextSpan(
-                      text: '  کیلومتر',
-                      style: text.titleMedium?.copyWith(
-                        color: BrandColors.muted,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else if (date != null)
+              const SizedBox(width: 8),
               Text(
-                'تا ${PersianFormat.date(date)}',
-                style: text.headlineMedium?.copyWith(
+                heading,
+                style: text.titleSmall?.copyWith(
+                  color: accent,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-            if (km != null && date != null)
-              Text.rich(
-                TextSpan(
-                  text: 'یا تا ',
-                  style: text.bodyLarge?.copyWith(color: BrandColors.muted),
-                  children: [
-                    TextSpan(
-                      text: PersianFormat.date(date),
-                      style: const TextStyle(
-                        color: BrandColors.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const TextSpan(text: ' — هر کدوم زودتر'),
-                  ],
+              const Spacer(),
+              if (kmLeft != null && kmLeft > 0)
+                Text(
+                  '${PersianFormat.km(kmLeft)} مونده',
+                  style: text.bodySmall?.copyWith(
+                    color: BrandColors.muted,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final d in visit.items) Chip(label: Text(dueName(d))),
-              ],
-            ),
-            if (lead.periodKm != null) ...[
-              const SizedBox(height: 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                  value: lead.kmProgress(odometerKm),
-                  minHeight: 8,
-                  color: status == DueStatus.overdue
-                      ? BrandColors.danger
-                      : BrandColors.violet,
-                  backgroundColor: BrandColors.violetDivider,
-                ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                _progressText(lead, kmLeft, pace, date),
-                style: text.bodySmall?.copyWith(color: BrandColors.muted),
-              ),
             ],
-            const SizedBox(height: 16),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                onPressed: onDone,
-                child: const Text('سرویس رو انجام دادم'),
+          ),
+          const SizedBox(height: 8),
+          if (km != null)
+            Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: 'در ',
+                    style: text.titleMedium?.copyWith(color: BrandColors.muted),
+                  ),
+                  TextSpan(
+                    text: PersianFormat.number(km),
+                    style: text.displaySmall?.copyWith(
+                      fontWeight: FontWeight.w800,
+                      color: BrandColors.ink,
+                      height: 1.15,
+                    ),
+                  ),
+                  TextSpan(
+                    text: ' کیلومتر',
+                    style: text.titleMedium?.copyWith(color: BrandColors.muted),
+                  ),
+                ],
               ),
+            )
+          else if (date != null)
+            Text(
+              'تا ${PersianFormat.date(date)}',
+              style: text.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          if (km != null && date != null)
+            Text.rich(
+              TextSpan(
+                text: 'یا تا ',
+                style: text.bodyMedium?.copyWith(color: BrandColors.muted),
+                children: [
+                  TextSpan(
+                    text: PersianFormat.date(date),
+                    style: const TextStyle(
+                      color: BrandColors.ink,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const TextSpan(text: ' — هر کدوم زودتر'),
+                ],
+              ),
+            ),
+          if (lead.periodKm != null) ...[
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(6),
+              child: LinearProgressIndicator(
+                value: lead.kmProgress(odometerKm),
+                minHeight: 10,
+                color: accent,
+                backgroundColor: BrandColors.violetDivider,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              _progressText(lead, kmLeft, pace, date),
+              style: text.bodySmall?.copyWith(color: BrandColors.muted),
             ),
           ],
-        ),
+          const SizedBox(height: 16),
+          for (final d in visit.items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Row(
+                children: [
+                  PartBadge(partId: d.partId, status: d.status, size: 36),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      dueName(d),
+                      style: text.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: onDone,
+              icon: const Icon(Icons.check_circle_outline),
+              label: const Text('سرویس رو انجام دادم'),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -541,47 +779,66 @@ class _NextVisitCard extends StatelessWidget {
 }
 
 class _LaterRow extends StatelessWidget {
-  const _LaterRow({required this.due, required this.name, required this.onTap});
+  const _LaterRow({
+    required this.due,
+    required this.name,
+    required this.odometerKm,
+    required this.onTap,
+  });
 
   final MaintenanceDue due;
   final String name;
+  final int odometerKm;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final color = switch (due.status) {
-      DueStatus.overdue => BrandColors.danger,
-      DueStatus.dueSoon => BrandColors.amberText,
-      DueStatus.ok => BrandColors.ink,
-    };
+    final style = StatusStyle.of(due.status);
+    final ok = due.status == DueStatus.ok;
     return InkWell(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  name,
-                  style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w500),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Flexible(
-                child: Text(
-                  targetText(due, short: true),
-                  textAlign: TextAlign.end,
-                  style: text.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    color: color,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        child: Row(
+          children: [
+            PartBadge(partId: due.partId, status: due.status),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
                   ),
-                ),
+                  Text(
+                    targetText(due, short: true),
+                    style: text.bodySmall?.copyWith(
+                      color: ok ? BrandColors.muted : style.foreground,
+                      fontWeight: ok ? FontWeight.w400 : FontWeight.w700,
+                    ),
+                  ),
+                  if (due.periodKm != null) ...[
+                    const SizedBox(height: 6),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(3),
+                      child: LinearProgressIndicator(
+                        value: due.kmProgress(odometerKm),
+                        minHeight: 4,
+                        color: ok ? BrandColors.violet : style.foreground,
+                        backgroundColor: BrandColors.violetDivider,
+                      ),
+                    ),
+                  ],
+                ],
               ),
+            ),
+            if (!ok) ...[
+              const SizedBox(width: 10),
+              StatusPill(status: due.status),
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -605,12 +862,9 @@ class _DocumentAlert extends StatelessWidget {
         : status.daysLeft == 0
         ? '${status.document.nameFa} امروز تموم می‌شه'
         : '${status.document.nameFa} ${PersianFormat.daysFromNow(status.daysLeft)} تموم می‌شه';
-    return Container(
+    return Surface(
+      color: expired ? BrandColors.dangerBg : BrandColors.amberBg,
       padding: const EdgeInsets.fromLTRB(14, 12, 8, 12),
-      decoration: BoxDecoration(
-        color: expired ? const Color(0xFFFDECEA) : BrandColors.amberBg,
-        borderRadius: BorderRadius.circular(16),
-      ),
       child: Row(
         children: [
           Icon(documentIcon(status.document), color: foreground),
@@ -640,8 +894,9 @@ class _DocumentAlert extends StatelessWidget {
   }
 }
 
-class _DocumentRow extends StatelessWidget {
-  const _DocumentRow({
+/// One document as a tile: big days-left number, or a prompt to add it.
+class _DocumentTile extends StatelessWidget {
+  const _DocumentTile({
     required this.document,
     required this.status,
     required this.onTap,
@@ -653,22 +908,72 @@ class _DocumentRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
     final status = this.status;
-    return ListTile(
+    final Color accent;
+    final String value;
+    final String caption;
+    if (status == null) {
+      accent = BrandColors.violet;
+      value = 'ثبت کن';
+      caption = 'تاریخ تموم شدنش رو بزن';
+    } else if (status.expired) {
+      accent = BrandColors.danger;
+      value = 'تموم شده';
+      caption = PersianFormat.date(status.expiry);
+    } else {
+      accent = status.daysLeft <= 30 ? BrandColors.amberText : BrandColors.ink;
+      value = '${PersianFormat.roughDuration(status.daysLeft)} مونده';
+      caption = 'تا ${PersianFormat.date(status.expiry)}';
+    }
+    return Surface(
       onTap: onTap,
-      leading: Icon(documentIcon(document), color: BrandColors.violet),
-      title: Text(document.nameFa),
-      subtitle: Text(
-        status == null
-            ? 'تاریخ تموم شدنش رو بزن تا یادت بندازیم'
-            : status.expired
-            ? 'تموم شده · ${PersianFormat.date(status.expiry)}'
-            : 'تا ${PersianFormat.date(status.expiry)} · '
-                  '${PersianFormat.roughDuration(status.daysLeft)} مونده',
-      ),
-      trailing: Icon(
-        status == null ? Icons.add : Icons.edit_outlined,
-        color: BrandColors.violet,
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: BrandColors.violetLight,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  documentIcon(document),
+                  size: 20,
+                  color: BrandColors.violet,
+                ),
+              ),
+              const Spacer(),
+              Icon(
+                status == null ? Icons.add : Icons.edit_outlined,
+                size: 18,
+                color: BrandColors.muted,
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            document.nameFa,
+            style: text.bodySmall?.copyWith(color: BrandColors.muted),
+          ),
+          Text(
+            value,
+            style: text.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+              color: accent,
+            ),
+          ),
+          Text(
+            caption,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(color: BrandColors.muted),
+          ),
+        ],
       ),
     );
   }

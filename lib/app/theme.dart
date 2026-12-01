@@ -15,6 +15,11 @@ abstract final class BrandColors {
   static const amberText = Color(0xFF8A4F06);
   static const danger = Color(0xFFB42318);
   static const dangerBg = Color(0xFFFDECEA);
+  static const success = Color(0xFF0F6B45);
+  static const successBg = Color(0xFFE3F3EA);
+
+  /// Deep violet of the car's "stage" on the home screen.
+  static const stage = Color(0xFF2B1A4F);
 }
 
 abstract final class AppTheme {
@@ -71,10 +76,8 @@ abstract final class AppTheme {
         margin: EdgeInsets.zero,
         color: Colors.white,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: BrandColors.violetBorder),
-        ),
+        // Depth, not outlines: borderless white on the tinted background.
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
