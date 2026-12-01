@@ -85,10 +85,7 @@ class SettingsTab extends StatelessWidget {
                         ],
                       ),
                     ),
-                    const Icon(
-                      Icons.edit_outlined,
-                      color: BrandColors.violet,
-                    ),
+                    const Icon(Icons.edit_outlined, color: BrandColors.violet),
                   ],
                 ),
               ),
@@ -150,8 +147,7 @@ class SettingsTab extends StatelessWidget {
                     ? const _SettingRow(
                         icon: Icons.notifications_off_outlined,
                         title: 'رو سایت اعلان نداریم',
-                        subtitle:
-                            'برای اینکه به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
+                        subtitle: 'برای اینکه به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
                       )
                     : _SettingSwitch(
                         key: const Key('reminders-switch'),
@@ -462,60 +458,60 @@ class _OilSettings extends StatelessWidget {
     }
     return Surface(
       child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _SettingSwitch(
-          key: const Key('custom-oil-switch'),
-          icon: Icons.tune,
-          title: 'فاصله‌ی تعویض رو خودم تعیین می‌کنم',
-          subtitle: custom == null
-              ? 'مثلاً اگه تعمیرکار گفته هر ۶٬۰۰۰ کیلومتر'
-              : 'هر ${PersianFormat.km(custom)}',
-          value: custom != null,
-          onChanged: (on) => on
-              ? _editInterval(context)
-              : controller.setOilInterval(vehicle.id, null),
-        ),
-        if (custom != null)
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              onPressed: () => _editInterval(context),
-              icon: const Icon(Icons.edit_outlined, size: 18),
-              label: const Text('عوض کردن عدد'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _SettingSwitch(
+            key: const Key('custom-oil-switch'),
+            icon: Icons.tune,
+            title: 'فاصله‌ی تعویض رو خودم تعیین می‌کنم',
+            subtitle: custom == null
+                ? 'مثلاً اگه تعمیرکار گفته هر ۶٬۰۰۰ کیلومتر'
+                : 'هر ${PersianFormat.km(custom)}',
+            value: custom != null,
+            onChanged: (on) => on
+                ? _editInterval(context)
+                : controller.setOilInterval(vehicle.id, null),
+          ),
+          if (custom != null)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _editInterval(context),
+                icon: const Icon(Icons.edit_outlined, size: 18),
+                label: const Text('عوض کردن عدد'),
+              ),
+            )
+          else ...[
+            const Divider(height: 28),
+            Text(
+              'نوع روغن',
+              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
-          )
-        else ...[
-          const Divider(height: 28),
-          Text(
-            'نوع روغن',
-            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(height: 10),
-          SegmentedButton<OilType>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: OilType.mineral, label: Text('معدنی')),
-              ButtonSegment(
-                value: OilType.semiSynthetic,
-                label: Text('نیمه‌سنتتیک'),
-              ),
-              ButtonSegment(
-                value: OilType.fullSynthetic,
-                label: Text('تمام‌سنتتیک'),
-              ),
-            ],
-            selected: {vehicle.oilType},
-            onSelectionChanged: (s) =>
-                controller.updateVehicle(vehicle.id, oilType: s.first),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            'نمی‌دونی؟ از تعویض‌روغنی بپرس؛ روغن معدنی زودتر عوض می‌شه.',
-            style: text.bodySmall?.copyWith(color: BrandColors.muted),
-          ),
+            const SizedBox(height: 10),
+            SegmentedButton<OilType>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: OilType.mineral, label: Text('معدنی')),
+                ButtonSegment(
+                  value: OilType.semiSynthetic,
+                  label: Text('نیمه‌سنتتیک'),
+                ),
+                ButtonSegment(
+                  value: OilType.fullSynthetic,
+                  label: Text('تمام‌سنتتیک'),
+                ),
+              ],
+              selected: {vehicle.oilType},
+              onSelectionChanged: (s) =>
+                  controller.updateVehicle(vehicle.id, oilType: s.first),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'نمی‌دونی؟ از تعویض‌روغنی بپرس؛ روغن معدنی زودتر عوض می‌شه.',
+              style: text.bodySmall?.copyWith(color: BrandColors.muted),
+            ),
+          ],
         ],
-      ],
       ),
     );
   }
@@ -616,7 +612,11 @@ class _DocumentTile extends StatelessWidget {
           color: BrandColors.violetLight,
           borderRadius: BorderRadius.circular(13),
         ),
-        child: Icon(documentIcon(document), size: 20, color: BrandColors.violet),
+        child: Icon(
+          documentIcon(document),
+          size: 20,
+          color: BrandColors.violet,
+        ),
       ),
       title: Text(document.nameFa),
       subtitle: Text(

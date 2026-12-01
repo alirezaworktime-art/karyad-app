@@ -248,7 +248,10 @@ class _Stat extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: text.bodySmall?.copyWith(color: BrandColors.muted)),
+          Text(
+            label,
+            style: text.bodySmall?.copyWith(color: BrandColors.muted),
+          ),
           const SizedBox(height: 2),
           Text(
             value,
