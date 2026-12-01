@@ -56,6 +56,21 @@ Future<GarageController> _pump(WidgetTester tester, {bool seeded = true}) async 
       color: CarColor.white,
       lastReplacedKm: const {'air_filter': 55000, 'spark_plugs': 40000},
     );
+    await controller.recordVisit(
+      vehicleId: car.id,
+      km: 58000,
+      partIds: const ['engine_oil', 'air_filter'],
+      date: DateTime(2026, 7, 2),
+      costRial: 32000000,
+    );
+    await controller.recordVisit(
+      vehicleId: car.id,
+      km: 61000,
+      partIds: const ['front_brake_pads'],
+      date: DateTime(2026, 9, 20),
+      costRial: 18000000,
+    );
+    await controller.addReading(car.id, 64200);
     await controller.setDocumentExpiry(
       car.id,
       VehicleDocument.insurance,

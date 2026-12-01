@@ -4,6 +4,7 @@ import '../../../app/theme.dart';
 import '../../../core/format/persian_format.dart';
 import '../../../core/ui/responsive_body.dart';
 import '../application/garage_controller.dart';
+import 'widgets/maintenance_visuals.dart';
 
 /// Every logged visit, newest first, with costs.
 class HistoryTab extends StatelessWidget {
@@ -26,7 +27,7 @@ class HistoryTab extends StatelessWidget {
 
         return ResponsiveBody(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             children: [
               Text(
                 'سوابق سرویس',
@@ -41,134 +42,160 @@ class HistoryTab extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               if (visits.isEmpty)
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        const Icon(
+                Surface(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(
+                          color: BrandColors.violetLight,
+                          borderRadius: BorderRadius.circular(22),
+                        ),
+                        child: const Icon(
                           Icons.history,
-                          size: 40,
+                          size: 32,
                           color: BrandColors.violet,
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          'هنوز سرویسی ثبت نشده',
-                          style: text.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'هر بار روغن عوض کردی یا تعمیرگاه رفتی، تو صفحه‌ی «خانه» «سرویس رو انجام دادم» رو بزن.',
-                          textAlign: TextAlign.center,
-                          style: text.bodyMedium?.copyWith(
-                            color: BrandColors.muted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              for (final visit in visits)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: Card(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        14,
-                        4,
-                        14,
                       ),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: Column(
+                      const SizedBox(height: 12),
+                      Text(
+                        'هنوز سرویسی ثبت نشده',
+                        style: text.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'هر بار روغن عوض کردی یا تعمیرگاه رفتی، تو صفحه‌ی «خانه» «سرویس رو انجام دادم» رو بزن.',
+                        textAlign: TextAlign.center,
+                        style: text.bodyMedium?.copyWith(
+                          color: BrandColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else ...[
+                Row(
+                  children: [
+                    Expanded(
+                      child: _Stat(
+                        label: 'سرویس ثبت‌شده',
+                        value: PersianFormat.number(visits.length),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _Stat(
+                        label: 'جمع هزینه‌ها',
+                        value: total > 0
+                            ? '${PersianFormat.number(total ~/ 10)} تومان'
+                            : '—',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+              ],
+              for (var i = 0; i < visits.length; i++)
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Timeline rail: a dot per visit, joined by a line.
+                      SizedBox(
+                        width: 24,
+                        child: Column(
+                          children: [
+                            const SizedBox(height: 20),
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: i == 0
+                                    ? BrandColors.violet
+                                    : BrandColors.violetBorder,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                            if (i < visits.length - 1)
+                              Expanded(
+                                child: Container(
+                                  width: 2,
+                                  color: BrandColors.violetBorder,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Surface(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
+                              16,
+                              14,
+                              4,
+                              14,
+                            ),
+                            child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        PersianFormat.date(visit.date),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        PersianFormat.date(visits[i].date),
                                         style: text.titleSmall?.copyWith(
                                           fontWeight: FontWeight.w800,
                                         ),
                                       ),
-                                    ),
-                                    Text(
-                                      PersianFormat.km(visit.km),
-                                      style: text.bodyMedium?.copyWith(
-                                        color: BrandColors.muted,
+                                      Text(
+                                        visits[i].costRial == null
+                                            ? PersianFormat.km(visits[i].km)
+                                            : '${PersianFormat.km(visits[i].km)} · '
+                                                  '${PersianFormat.number(visits[i].costRial! ~/ 10)} تومان',
+                                        style: text.bodySmall?.copyWith(
+                                          color: BrandColors.muted,
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  visit.partIds
-                                      .map(
-                                        (id) =>
-                                            controller.catalog
-                                                .part(id)
-                                                ?.nameFa ??
-                                            id,
-                                      )
-                                      .join(' · '),
-                                  style: text.bodyMedium,
-                                ),
-                                if (visit.costRial != null)
-                                  Text(
-                                    '${PersianFormat.number(visit.costRial! ~/ 10)} تومان',
-                                    style: text.bodySmall?.copyWith(
-                                      color: BrandColors.muted,
-                                    ),
+                                      const SizedBox(height: 10),
+                                      Wrap(
+                                        spacing: 6,
+                                        runSpacing: 6,
+                                        children: [
+                                          for (final id in visits[i].partIds)
+                                            _PartChip(
+                                              partId: id,
+                                              name:
+                                                  controller.catalog
+                                                      .part(id)
+                                                      ?.nameFa ??
+                                                  id,
+                                            ),
+                                        ],
+                                      ),
+                                    ],
                                   ),
+                                ),
+                                IconButton(
+                                  tooltip: 'حذف',
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: BrandColors.muted,
+                                  ),
+                                  onPressed: () => _confirmDelete(context, () {
+                                    controller.deleteVisit(visits[i].id);
+                                  }),
+                                ),
                               ],
                             ),
                           ),
-                          IconButton(
-                            tooltip: 'حذف',
-                            icon: const Icon(
-                              Icons.delete_outline,
-                              color: BrandColors.muted,
-                            ),
-                            onPressed: () => _confirmDelete(context, () {
-                              controller.deleteVisit(visit.id);
-                            }),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              if (total > 0)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  decoration: BoxDecoration(
-                    color: BrandColors.violetLight,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          'جمع هزینه‌ها',
-                          style: text.bodyMedium?.copyWith(
-                            color: BrandColors.violetDark,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        '${PersianFormat.number(total ~/ 10)} تومان',
-                        style: text.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: BrandColors.violetDark,
                         ),
                       ),
                     ],
@@ -204,5 +231,69 @@ class HistoryTab extends StatelessWidget {
       ),
     );
     if (ok ?? false) onConfirm();
+  }
+}
+
+class _Stat extends StatelessWidget {
+  const _Stat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Surface(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: text.bodySmall?.copyWith(color: BrandColors.muted)),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PartChip extends StatelessWidget {
+  const _PartChip({required this.partId, required this.name});
+
+  final String partId;
+  final String name;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(8, 4, 10, 4),
+      decoration: BoxDecoration(
+        color: BrandColors.violetLight,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(partIcon(partId), size: 16, color: BrandColors.violet),
+          const SizedBox(width: 4),
+          Flexible(
+            child: Text(
+              name,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: BrandColors.violetDark,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
