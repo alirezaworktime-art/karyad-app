@@ -287,7 +287,7 @@ class _SosButton extends StatelessWidget {
           fontSize: 14,
         ),
       ),
-      icon: const Icon(Icons.sos, size: 20),
+      icon: const Icon(Icons.car_crash_outlined, size: 20),
       label: const Text('امداد'),
     );
   }

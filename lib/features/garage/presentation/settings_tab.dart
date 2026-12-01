@@ -10,6 +10,7 @@ import 'document_actions.dart';
 import 'vehicle_switcher.dart';
 import '../domain/vehicle.dart';
 import 'widgets/car_illustration.dart';
+import 'widgets/maintenance_visuals.dart';
 
 /// Settings: the car, its oil, its documents, and starting over.
 class SettingsTab extends StatelessWidget {
@@ -28,9 +29,11 @@ class SettingsTab extends StatelessWidget {
         if (vehicle == null) return const SizedBox.shrink();
         final model = controller.catalog.model(vehicle.modelId);
 
+        final gearboxes = controller.transmissionChoices(vehicle.modelId);
+
         return ResponsiveBody(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
             children: [
               Text(
                 'تنظیمات',
@@ -39,152 +42,146 @@ class SettingsTab extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: BrandColors.violetLight,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
+              Surface(
+                key: const Key('rename-vehicle'),
+                onTap: () => _rename(context, vehicle),
+                padding: const EdgeInsets.fromLTRB(12, 12, 16, 12),
+                child: Row(
                   children: [
-                    CarIllustration(
-                      bodyType: vehicle.shape,
-                      color: Color(vehicle.color.argb),
-                      taxiSign: vehicle.usage == VehicleUsage.work,
-                      width: 220,
-                    ),
-                    Text(
-                      controller.displayName(vehicle),
-                      style: text.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
+                    Container(
+                      width: 96,
+                      height: 64,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: BrandColors.stage,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: CarIllustration(
+                        bodyType: vehicle.shape,
+                        color: Color(vehicle.color.argb),
+                        taxiSign: vehicle.usage == VehicleUsage.work,
+                        width: 84,
                       ),
                     ),
-                    if (vehicle.nickname != null)
-                      Text(
-                        model?.nameFa ?? '',
-                        style: text.bodySmall?.copyWith(
-                          color: BrandColors.muted,
-                        ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            controller.displayName(vehicle),
+                            style: text.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          Text(
+                            vehicle.nickname == null
+                                ? 'یه اسم براش بذار، مثلاً «ماشین بابا»'
+                                : model?.nameFa ?? '',
+                            style: text.bodySmall?.copyWith(
+                              color: BrandColors.muted,
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    const Icon(
+                      Icons.edit_outlined,
+                      color: BrandColors.violet,
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
-              _SectionTitle('ماشین'),
-              const SizedBox(height: 4),
-              ListTile(
-                key: const Key('rename-vehicle'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(
-                  Icons.edit_outlined,
-                  color: BrandColors.violet,
-                ),
-                title: Text(vehicle.nickname ?? 'یه اسم براش بذار'),
-                subtitle: const Text(
-                  'مثلاً «ماشین بابا» یا «پراید کار»، که قاطی نشن',
-                ),
-                onTap: () => _rename(context, vehicle),
-              ),
-              const SizedBox(height: 6),
-              Text('رنگ', style: label),
-              const SizedBox(height: 10),
-              Wrap(
-                spacing: 10,
-                runSpacing: 10,
-                children: [
-                  for (final c in CarColor.values)
-                    ChoiceChip(
-                      label: Text(c.nameFa),
-                      selected: c == vehicle.color,
-                      avatar: CircleAvatar(backgroundColor: Color(c.argb)),
-                      onSelected: (_) =>
+              const SizedBox(height: 24),
+              const SectionTitle('ماشین'),
+              Surface(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('رنگ', style: label),
+                    const SizedBox(height: 12),
+                    _ColorSwatches(
+                      selected: vehicle.color,
+                      onSelected: (c) =>
                           controller.updateVehicle(vehicle.id, color: c),
                     ),
-                ],
-              ),
-              if (controller
-                  .transmissionChoices(vehicle.modelId)
-                  .isNotEmpty) ...[
-                const SizedBox(height: 20),
-                Text('گیربکس', style: label),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final t in controller.transmissionChoices(
-                      vehicle.modelId,
-                    ))
-                      ChoiceChip(
-                        label: Text(t.nameFa),
-                        selected: t == vehicle.transmission,
-                        onSelected: (_) => controller.updateVehicle(
-                          vehicle.id,
-                          transmission: t,
+                    if (gearboxes.isNotEmpty) ...[
+                      const SizedBox(height: 20),
+                      Text('گیربکس', style: label),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<Transmission>(
+                          showSelectedIcon: false,
+                          segments: [
+                            for (final t in gearboxes)
+                              ButtonSegment(value: t, label: Text(t.nameFa)),
+                          ],
+                          selected: {vehicle.transmission},
+                          onSelectionChanged: (s) => controller.updateVehicle(
+                            vehicle.id,
+                            transmission: s.first,
+                          ),
                         ),
                       ),
+                    ],
+                    const SizedBox(height: 8),
+                    const Divider(height: 24),
+                    _SettingSwitch(
+                      icon: Icons.local_taxi_outlined,
+                      title: 'مسافرکشی می‌کنم',
+                      subtitle: 'سرویس‌ها طبق «شرایط سخت» کارخونه',
+                      value: vehicle.usage == VehicleUsage.work,
+                      onChanged: (v) => controller.updateVehicle(
+                        vehicle.id,
+                        usage: v ? VehicleUsage.work : VehicleUsage.personal,
+                      ),
+                    ),
                   ],
                 ),
-              ],
-              const SizedBox(height: 20),
-              Card(
-                child: SwitchListTile(
-                  value: vehicle.usage == VehicleUsage.work,
-                  onChanged: (v) => controller.updateVehicle(
-                    vehicle.id,
-                    usage: v ? VehicleUsage.work : VehicleUsage.personal,
-                  ),
-                  title: Text('مسافرکشی می‌کنم', style: label),
-                  subtitle: const Text('سرویس‌ها طبق «شرایط سخت» کارخونه'),
-                ),
               ),
-              const SizedBox(height: 28),
-              _SectionTitle('روغن موتور'),
-              const SizedBox(height: 10),
+              const SizedBox(height: 24),
+              const SectionTitle('روغن موتور'),
               _OilSettings(controller: controller, vehicle: vehicle),
-              const SizedBox(height: 28),
-              _SectionTitle('اعلان‌ها'),
-              const SizedBox(height: 10),
-              Card(
+              const SizedBox(height: 24),
+              const SectionTitle('اعلان‌ها'),
+              Surface(
                 child: kIsWeb
-                    ? const ListTile(
-                        leading: Icon(
-                          Icons.notifications_off_outlined,
-                          color: BrandColors.muted,
-                        ),
-                        title: Text('رو سایت اعلان نداریم'),
-                        subtitle: Text(
-                          'برای اینکه به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
-                        ),
+                    ? const _SettingRow(
+                        icon: Icons.notifications_off_outlined,
+                        title: 'رو سایت اعلان نداریم',
+                        subtitle:
+                            'برای اینکه به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
                       )
-                    : SwitchListTile(
+                    : _SettingSwitch(
                         key: const Key('reminders-switch'),
+                        icon: Icons.notifications_active_outlined,
+                        title: 'با اعلان یادم بنداز',
+                        subtitle:
+                            'یه هفته قبل از سرویس، قبل از تموم شدن بیمه و معاینه، '
+                            'و وقتی مدتیه کیلومترشمار رو نزدی',
                         value: controller.remindersEnabled,
                         onChanged: controller.setRemindersEnabled,
-                        title: const Text('با اعلان یادم بنداز'),
-                        subtitle: const Text(
-                          'یه هفته قبل از سرویس، قبل از تموم شدن بیمه و معاینه، '
-                          'و وقتی مدتیه کیلومترشمار رو نزدی',
-                        ),
                       ),
               ),
-              const SizedBox(height: 28),
-              _SectionTitle('بیمه و معاینه‌ی فنی'),
-              const SizedBox(height: 4),
-              Text(
-                'یه ماه مونده به تموم شدنش، تو صفحه‌ی «خانه» یادت میندازیم.',
-                style: text.bodySmall?.copyWith(color: BrandColors.muted),
+              const SizedBox(height: 24),
+              const SectionTitle(
+                'بیمه و معاینه‌ی فنی',
+                trailing: 'یه ماه قبلش خبرت می‌کنیم',
               ),
-              const SizedBox(height: 10),
-              Card(
+              Surface(
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   children: [
-                    for (final document in VehicleDocument.values)
+                    for (final document in VehicleDocument.values) ...[
+                      if (document != VehicleDocument.values.first)
+                        const Divider(indent: 68, endIndent: 16),
                       _DocumentTile(
                         controller: controller,
                         vehicle: vehicle,
                         document: document,
                       ),
+                    ],
                   ],
                 ),
               ),
@@ -194,15 +191,16 @@ class SettingsTab extends StatelessWidget {
                 icon: const Icon(Icons.add),
                 label: const Text('یه ماشین دیگه اضافه کن'),
               ),
-              const SizedBox(height: 12),
-              OutlinedButton(
+              const SizedBox(height: 8),
+              TextButton.icon(
                 key: const Key('remove-vehicle'),
                 onPressed: () => _confirmRemove(context, vehicle),
-                style: OutlinedButton.styleFrom(
+                style: TextButton.styleFrom(
                   foregroundColor: BrandColors.danger,
-                  side: const BorderSide(color: BrandColors.danger),
+                  minimumSize: const Size(64, 48),
                 ),
-                child: Text('حذف ${controller.displayName(vehicle)}'),
+                icon: const Icon(Icons.delete_outline),
+                label: Text('حذف ${controller.displayName(vehicle)}'),
               ),
             ],
           ),
@@ -293,17 +291,148 @@ class _RenameDialogState extends State<_RenameDialog> {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title);
+/// The car colors as round swatches; the chosen one carries a check.
+class _ColorSwatches extends StatelessWidget {
+  const _ColorSwatches({required this.selected, required this.onSelected});
 
-  final String title;
+  final CarColor selected;
+  final ValueChanged<CarColor> onSelected;
 
   @override
-  Widget build(BuildContext context) => Text(
-    title,
-    style: Theme.of(context).textTheme.titleMedium
-        ?.copyWith(fontWeight: FontWeight.w800),
-  );
+  Widget build(BuildContext context) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
+      children: [
+        for (final c in CarColor.values)
+          Semantics(
+            label: c.nameFa,
+            selected: c == selected,
+            button: true,
+            excludeSemantics: true,
+            child: Tooltip(
+              message: c.nameFa,
+              child: InkResponse(
+                onTap: () => onSelected(c),
+                radius: 26,
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: c == selected
+                          ? BrandColors.violet
+                          : Colors.transparent,
+                      width: 2,
+                    ),
+                  ),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: Color(c.argb),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: BrandColors.violetBorder),
+                    ),
+                    child: c == selected
+                        ? Icon(
+                            Icons.check,
+                            size: 18,
+                            color: Color(c.argb).computeLuminance() > 0.5
+                                ? BrandColors.ink
+                                : Colors.white,
+                          )
+                        : null,
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Icon badge, title and explanation: the shape every setting row shares.
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.trailing,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Row(
+      children: [
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: BrandColors.violetLight,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(icon, size: 20, color: BrandColors.violet),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                subtitle,
+                style: text.bodySmall?.copyWith(color: BrandColors.muted),
+              ),
+            ],
+          ),
+        ),
+        if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+      ],
+    );
+  }
+}
+
+class _SettingSwitch extends StatelessWidget {
+  const _SettingSwitch({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: InkWell(
+        onTap: () => onChanged(!value),
+        child: _SettingRow(
+          icon: icon,
+          title: title,
+          subtitle: subtitle,
+          trailing: Switch(value: value, onChanged: onChanged),
+        ),
+      ),
+    );
+  }
 }
 
 /// Oil type, or the user's own interval when their mechanic gave one.
@@ -319,39 +448,33 @@ class _OilSettings extends StatelessWidget {
     final custom = vehicle.oilIntervalKm;
     // No factory schedule to fall back to: the user's number is the only one.
     if (vehicle.modelId == Catalog.otherModelId) {
-      return Card(
-        child: ListTile(
-          key: const Key('other-oil-interval-tile'),
-          title: Text(
-            'هر ${PersianFormat.km(custom ?? Catalog.otherGroup.items.first.normal!.km!)}',
-            style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          subtitle: const Text('عددی که خودت دادی؛ هر وقت خواستی عوضش کن'),
+      return Surface(
+        key: const Key('other-oil-interval-tile'),
+        onTap: () => _editInterval(context),
+        child: _SettingRow(
+          icon: Icons.oil_barrel_outlined,
+          title:
+              'هر ${PersianFormat.km(custom ?? Catalog.otherGroup.items.first.normal!.km!)}',
+          subtitle: 'عددی که خودت دادی؛ هر وقت خواستی عوضش کن',
           trailing: const Icon(Icons.edit_outlined, color: BrandColors.violet),
-          onTap: () => _editInterval(context),
         ),
       );
     }
-    return Column(
+    return Surface(
+      child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Card(
-          child: SwitchListTile(
-            key: const Key('custom-oil-switch'),
-            value: custom != null,
-            onChanged: (on) => on
-                ? _editInterval(context)
-                : controller.setOilInterval(vehicle.id, null),
-            title: Text(
-              'فاصله‌ی تعویض رو خودم تعیین می‌کنم',
-              style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text(
-              custom == null
-                  ? 'مثلاً اگه تعمیرکار گفته هر ۶٬۰۰۰ کیلومتر'
-                  : 'هر ${PersianFormat.km(custom)}',
-            ),
-          ),
+        _SettingSwitch(
+          key: const Key('custom-oil-switch'),
+          icon: Icons.tune,
+          title: 'فاصله‌ی تعویض رو خودم تعیین می‌کنم',
+          subtitle: custom == null
+              ? 'مثلاً اگه تعمیرکار گفته هر ۶٬۰۰۰ کیلومتر'
+              : 'هر ${PersianFormat.km(custom)}',
+          value: custom != null,
+          onChanged: (on) => on
+              ? _editInterval(context)
+              : controller.setOilInterval(vehicle.id, null),
         ),
         if (custom != null)
           Align(
@@ -363,7 +486,7 @@ class _OilSettings extends StatelessWidget {
             ),
           )
         else ...[
-          const SizedBox(height: 12),
+          const Divider(height: 28),
           Text(
             'نوع روغن',
             style: text.titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -393,6 +516,7 @@ class _OilSettings extends StatelessWidget {
           ),
         ],
       ],
+      ),
     );
   }
 
@@ -485,7 +609,15 @@ class _DocumentTile extends StatelessWidget {
     final expiry = vehicle.documentExpiry[document];
     return ListTile(
       key: Key('document-${document.name}'),
-      leading: Icon(documentIcon(document), color: BrandColors.violet),
+      leading: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          color: BrandColors.violetLight,
+          borderRadius: BorderRadius.circular(13),
+        ),
+        child: Icon(documentIcon(document), size: 20, color: BrandColors.violet),
+      ),
       title: Text(document.nameFa),
       subtitle: Text(
         expiry == null ? 'ثبت نشده' : 'اعتبار تا ${PersianFormat.date(expiry)}',
