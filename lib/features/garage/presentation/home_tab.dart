@@ -475,12 +475,15 @@ class _StageAction extends StatelessWidget {
             children: [
               Icon(icon, color: Colors.white, size: 20),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: const TextStyle(
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,
                   fontSize: 14,
+                ),
                 ),
               ),
             ],
@@ -645,20 +648,25 @@ class _NextVisitCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Text(
-                heading,
-                style: text.titleSmall?.copyWith(
-                  color: accent,
-                  fontWeight: FontWeight.w800,
+              Expanded(
+                child: Text(
+                  heading,
+                  overflow: TextOverflow.ellipsis,
+                  style: text.titleSmall?.copyWith(
+                    color: accent,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              const Spacer(),
               if (kmLeft != null && kmLeft > 0)
-                Text(
-                  '${PersianFormat.km(kmLeft)} مونده',
-                  style: text.bodySmall?.copyWith(
-                    color: BrandColors.muted,
-                    fontWeight: FontWeight.w700,
+                Flexible(
+                  child: Text(
+                    '${PersianFormat.km(kmLeft)} مونده',
+                    overflow: TextOverflow.ellipsis,
+                    style: text.bodySmall?.copyWith(
+                      color: BrandColors.muted,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
             ],
