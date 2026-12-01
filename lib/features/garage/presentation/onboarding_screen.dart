@@ -537,16 +537,22 @@ class _ModelTile extends StatelessWidget {
       onTap: onTap,
       minTileHeight: 64,
       tileColor: Colors.white,
-      // Each tile draws its own rounded border: no clipping layer needed.
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: BrandColors.violetBorder),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-      leading: CarIllustration(
-        bodyType: BodyTypes.of(model.id),
-        color: const Color(0xFFCFC4E8),
-        width: 56,
+      // Plain rounded tiles: no outline and no shadow, cheap to scroll.
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      contentPadding: const EdgeInsetsDirectional.fromSTEB(10, 4, 14, 4),
+      leading: Container(
+        width: 68,
+        height: 48,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: BrandColors.violetLight,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: CarIllustration(
+          bodyType: BodyTypes.of(model.id),
+          color: Colors.white,
+          width: 58,
+        ),
       ),
       title: Text(
         model.nameFa,
