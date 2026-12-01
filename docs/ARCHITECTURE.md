@@ -121,6 +121,21 @@ records; removing the last one starts over.
 UI text is casual spoken Persian («رو»، «می‌شه»، «اگه»), short, and talks
 to the user directly. Tab names and part names stay in standard form.
 
+## Visual language
+
+- Shared pieces live in `presentation/widgets/maintenance_visuals.dart`:
+  `StatusStyle` (overdue/soon/fine colors and labels), `partIcon`,
+  `PartBadge`, `StatusPill`, `Surface` (white card with a soft shadow,
+  no outline) and `SectionTitle`. New screens use them rather than
+  restyling Material defaults one by one.
+- The car stands on a dark violet "stage" (`BrandColors.stage`) on the
+  home and welcome screens; everything else is white surfaces on the
+  tinted background.
+- `screenshots/` renders the main screens to PNG (`flutter test
+  screenshots --update-goldens`). The Screens workflow does this on
+  `ui/**` branches and pushes the images to `ci-logs/screens-<branch>`,
+  so a redesign can be reviewed without a phone.
+
 ## Performance
 
 `perf.yml` (runs on `perf/**` branches or by hand) measures scrolling:
