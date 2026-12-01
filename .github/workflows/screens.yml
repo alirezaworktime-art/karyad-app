@@ -1,0 +1,46 @@
+name: Screens
+
+# Renders the main screens to PNG for design review and publishes them to
+# ci-logs/screens-<branch>. Runs on ui/** branches or by hand.
+on:
+  push:
+    branches: ['ui/**']
+  workflow_dispatch:
+
+concurrency:
+  group: screens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Render screens
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter test screenshots --update-goldens 2>&1 | tee screens-report.txt || true
+      - name: Publish to ci-logs branch
+        if: always()
+        shell: bash
+        run: |
+          branch="ci-logs/screens-${GITHUB_REF_NAME}"
+          mkdir -p /tmp/out
+          cp screenshots/out/*.png /tmp/out/ 2>/dev/null || true
+          cp screens-report.txt /tmp/out/ 2>/dev/null || true
+          echo "${GITHUB_SHA}" > /tmp/out/commit.txt
+          cd /tmp/out
+          git init -q -b "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -q -m "Screens for ${GITHUB_SHA}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "$branch"
