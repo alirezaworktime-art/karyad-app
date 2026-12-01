@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.11.27",
+  "catalogVersion": "2026.12.01",
   "locale": "fa-IR",
   "rules": {
     "severeConditionsFa": "تاکسی و مسافرکشی، ترافیک سنگین شهری، مسیرهای کوتاه، گردوغبار، هوای بالای ۳۲ درجه، یا روغن معدنی/نیمه‌سنتتیک",
@@ -10,7 +10,9 @@
     { "id": "ikco", "nameFa": "ایران‌خودرو", "roadsidePhone": "096440" },
     { "id": "saipa", "nameFa": "سایپا", "roadsidePhone": "096550" },
     { "id": "parskhodro", "nameFa": "پارس‌خودرو (گروه سایپا)", "roadsidePhone": "096550" },
-    { "id": "zamyad", "nameFa": "زامیاد (گروه سایپا)", "roadsidePhone": "096550" }
+    { "id": "zamyad", "nameFa": "زامیاد (گروه سایپا)", "roadsidePhone": "096550" },
+    { "id": "mvm", "nameFa": "مدیران خودرو", "roadsidePhone": "02147629900" },
+    { "id": "bahman", "nameFa": "گروه بهمن", "roadsidePhone": "48027" }
   ],
   "parts": [
     { "id": "engine_oil", "nameFa": "روغن موتور و فیلتر روغن" },
@@ -244,8 +246,8 @@
         { "id": "soren", "nameFa": "سورن" },
         { "id": "soren-plus", "nameFa": "سورن پلاس" },
         { "id": "sarir", "nameFa": "سریر" },
-        { "id": "arisan", "nameFa": "آریسان" },
-        { "id": "rira", "nameFa": "ریرا" }
+        { "id": "rira", "nameFa": "ریرا" },
+        { "id": "arisan2", "nameFa": "آریسان ۲" }
       ],
       "confidence": "inferred",
       "sourceFa": "استنباطی: موتور EF7 مشترک با دنا (ریرا نیاز به تأیید)",
@@ -333,40 +335,178 @@
     {
       "id": "zamyad-z24",
       "makerId": "zamyad",
-      "models": [{ "id": "z24", "nameFa": "زامیاد Z24" }],
-      "confidence": "inferred",
-      "sourceFa": "استنباطی: هم‌خانواده پادرا (زامیاد)",
+      "models": [{ "id": "z24", "nameFa": "زامیاد Z24 (نیسان وانت)" }],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای زامیاد Z24 (آبان ۱۴۰۰)",
       "items": [
-        { "partId": "engine_oil", "action": "replace", "normal": { "km": 5000, "months": 6 }, "severe": { "km": 2500, "months": 3 } },
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 5000, "months": 6 }, "severe": { "km": 2500, "months": 3 }, "noteFa": "فیلتر روغن هم هر ۵۰۰۰ کیلومتر" },
         { "partId": "air_filter", "action": "replace", "normal": { "km": 5000 }, "severe": { "km": 2500, "months": 3 } },
-        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 }, "severe": { "km": 5000 } },
-        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 20000 } },
-        { "partId": "belts", "action": "replace", "normal": { "km": 40000, "months": 30 } },
-        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 30000, "months": 24 } },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 20000 }, "noteFa": "بازدید هر ۱۰۰۰۰ کیلومتر" },
+        { "partId": "belts", "action": "replace", "normal": { "km": 50000 }, "noteFa": "بازدید هر ۱۰۰۰۰ کیلومتر" },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 60000 }, "noteFa": "روغن کلاچ هم همون موقع عوض بشه" },
         { "partId": "coolant", "action": "replace", "normal": { "km": 40000, "months": 24 } },
         { "partId": "gearbox_oil", "action": "replace", "normal": { "km": 30000, "months": 24 }, "severe": { "km": 20000, "months": 12 } },
-        { "partId": "differential_oil", "action": "replace", "normal": { "km": 50000, "months": 36 }, "severe": { "km": 20000, "months": 12 }, "noteFa": "اولین تعویض ۱۰۰۰۰ کیلومتر" }
+        { "partId": "differential_oil", "action": "replace", "normal": { "km": 40000, "months": 30 }, "severe": { "km": 20000, "months": 12 } },
+        { "partId": "catalytic_converter", "action": "replace", "normal": { "km": 80000 }, "noteFa": "بازدید هر ۱۰۰۰۰ کیلومتر" }
       ]
     },
     {
       "id": "parskhodro-tondar90",
       "makerId": "parskhodro",
-      "models": [{ "id": "tondar90", "nameFa": "تندر ۹۰" }],
-      "confidence": "inferred",
-      "sourceFa": "استنباطی: جدول عمومی گروه سایپا (موتور رنو)",
+      "models": [
+        { "id": "tondar90", "nameFa": "تندر ۹۰" },
+        { "id": "tondar90-plus", "nameFa": "تندر ۹۰ پلاس" },
+        { "id": "pars-tondar", "nameFa": "پارس تندر" },
+        { "id": "sandero", "nameFa": "ساندرو" },
+        { "id": "sandero-stepway", "nameFa": "ساندرو استپ‌وی" }
+      ],
+      "confidence": "official",
+      "sourceFa": "دفترچه نگهداری و گارانتی تندر ۹۰ (ایران‌خودرو، ۲۰۲۰)؛ ساندرو و پارس تندر همان موتور K4M و گیربکس را دارند",
       "items": [
         { "partId": "engine_oil", "action": "replace", "normal": { "km": 10000, "months": 12 }, "severe": { "km": 5000, "months": 6 } },
-        { "partId": "air_filter", "action": "replace", "normal": { "km": 20000, "months": 24 } },
-        { "partId": "cabin_filter", "action": "replace", "normal": { "km": 10000, "months": 12 } },
-        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 40000 } },
-        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 40000 } },
-        { "partId": "timing_belt", "action": "replace", "normal": { "km": 60000, "months": 72 }, "severe": { "km": 40000 } },
-        { "partId": "accessory_belt", "action": "replace", "normal": { "km": 40000, "months": 48 } },
-        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 60000, "months": 72 } },
-        { "partId": "coolant", "action": "replace", "normal": { "km": 60000, "months": 36 } },
-        { "partId": "manual_gearbox_oil", "action": "replace", "normal": { "km": 30000, "months": 36 } },
-        { "partId": "automatic_gearbox_oil", "action": "replace", "normal": { "km": 60000, "months": 24 }, "noteFa": "فقط مدل‌های اتوماتیک" },
-        { "partId": "power_steering_fluid", "action": "replace", "normal": { "km": 60000, "months": 72 } }
+        { "partId": "air_filter", "action": "replace", "normal": { "km": 20000, "months": 12 }, "noteFa": "هر دو سرویس یک بار یا سالی یک بار" },
+        { "partId": "cabin_filter", "action": "replace", "normal": { "km": 10000, "months": 12 }, "confidence": "inferred", "noteFa": "در دفترچه نیامده؛ اگر ماشین داره" },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 120000 }, "noteFa": "فیلتر داخل باک زمان مشخص نداره" },
+        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 60000 } },
+        { "partId": "timing_belt", "action": "replace", "normal": { "km": 60000, "months": 48 }, "severe": { "km": 30000, "months": 24 }, "noteFa": "به‌همراه پولی‌ها" },
+        { "partId": "accessory_belt", "action": "replace", "normal": { "km": 60000, "months": 48 }, "severe": { "km": 30000, "months": 24 }, "noteFa": "به‌همراه پولی‌ها" },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 60000, "months": 24 }, "noteFa": "DOT4" },
+        { "partId": "coolant", "action": "replace", "normal": { "km": 60000, "months": 24 } },
+        { "partId": "manual_gearbox_oil", "action": "replace", "normal": { "km": 50000 } },
+        { "partId": "automatic_gearbox_oil", "action": "replace", "normal": { "km": 60000 } },
+        { "partId": "front_brake_pads", "action": "inspect", "normal": { "km": 10000, "months": 12 }, "noteFa": "تعویض بر اساس سایش" }
+      ]
+    },
+    {
+      "id": "ikco-peykan-pickup",
+      "makerId": "ikco",
+      "models": [
+        { "id": "arisan", "nameFa": "آریسان ۱" },
+        { "id": "bardo", "nameFa": "وانت پیکان (باردو)" }
+      ],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای آریسان (۱۳۹۸) و وانت باردو ایران‌خودرو؛ این دفترچه‌ها جدول کامل سرویس ندارن",
+      "items": [
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 6000 }, "severe": { "km": 4000 } },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 40000 } },
+        { "partId": "accessory_belt", "action": "inspect", "normal": { "km": 8000 }, "noteFa": "کشیدگی تسمه پروانه تنظیم بشه" }
+      ]
+    },
+    {
+      "id": "mvm-e4g15",
+      "makerId": "mvm",
+      "models": [
+        { "id": "mvm-x22", "nameFa": "ام‌وی‌ام X22" },
+        { "id": "mvm-x33s", "nameFa": "ام‌وی‌ام X33S" }
+      ],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای X22 و X33S مدیران خودرو (موتور ۱.۵ SQRE4G15)",
+      "items": [
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 10000, "months": 12 }, "noteFa": "سرویس‌های مدیران خودرو هر ۱۰۰۰۰ کیلومتر یا سالی یک بار" },
+        { "partId": "air_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "cabin_filter", "action": "replace", "normal": { "km": 20000 } },
+        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 20000 } },
+        { "partId": "timing_belt", "action": "replace", "normal": { "km": 60000, "months": 36 }, "noteFa": "کیت کامل تسمه تایم" },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 50000, "months": 24 } },
+        { "partId": "coolant", "action": "replace", "normal": { "km": 40000, "months": 24 } },
+        { "partId": "power_steering_fluid", "action": "replace", "normal": { "km": 40000, "months": 24 } },
+        { "partId": "manual_gearbox_oil", "action": "replace", "normal": { "km": 30000, "months": 24 } },
+        { "partId": "automatic_gearbox_oil", "action": "replace", "normal": { "km": 30000, "months": 24 }, "noteFa": "X22 اتوماتیک" },
+        { "partId": "cvt_oil", "action": "replace", "normal": { "km": 30000, "months": 24 }, "noteFa": "X33S با گیربکس CVT" }
+      ]
+    },
+    {
+      "id": "mvm-x33-2l",
+      "makerId": "mvm",
+      "models": [{ "id": "mvm-x33", "nameFa": "ام‌وی‌ام X33 (موتور ۲ لیتری)" }],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای X33 مدیران خودرو",
+      "items": [
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 5000 }, "noteFa": "فیلتر روغن هم هر سرویس" },
+        { "partId": "air_filter", "action": "inspect", "normal": { "km": 5000 }, "noteFa": "هر سرویس تمیز بشه، اگه لازم بود عوض" },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 30000 } },
+        { "partId": "spark_plugs", "action": "inspect", "normal": { "km": 15000 }, "noteFa": "اگه لازم بود عوض بشه" },
+        { "partId": "timing_belt", "action": "inspect", "normal": { "km": 30000 }, "noteFa": "اگه لازم بود عوض بشه" },
+        { "partId": "belts", "action": "replace", "normal": { "km": 40000 } },
+        { "partId": "manual_gearbox_oil", "action": "replace", "normal": { "km": 30000, "months": 12 } },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 50000, "months": 24 } }
+      ]
+    },
+    {
+      "id": "mvm-315",
+      "makerId": "mvm",
+      "models": [{ "id": "mvm-315", "nameFa": "ام‌وی‌ام ۳۱۵" }],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای MVM315H FL مدیران خودرو",
+      "items": [
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 10000, "months": 12 }, "noteFa": "سرویس‌های مدیران خودرو هر ۱۰۰۰۰ کیلومتر یا سالی یک بار" },
+        { "partId": "air_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "cabin_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "manual_gearbox_oil", "action": "replace", "normal": { "km": 30000 } },
+        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 20000 }, "confidence": "inferred", "noteFa": "از دفترچه X22 (همون خانواده‌ی موتور)" },
+        { "partId": "timing_belt", "action": "replace", "normal": { "km": 60000, "months": 36 }, "confidence": "inferred", "noteFa": "از دفترچه X22؛ بازدید هر سرویس" },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 50000, "months": 24 }, "confidence": "inferred", "noteFa": "از دفترچه X22" },
+        { "partId": "coolant", "action": "replace", "normal": { "km": 40000, "months": 24 }, "confidence": "inferred", "noteFa": "از دفترچه X22" },
+        { "partId": "power_steering_fluid", "action": "replace", "normal": { "km": 40000, "months": 24 }, "confidence": "inferred", "noteFa": "از دفترچه X22" }
+      ]
+    },
+    {
+      "id": "mvm-tiggo7",
+      "makerId": "mvm",
+      "models": [{ "id": "tiggo7", "nameFa": "چری تیگو ۷" }],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای تیگو ۷ مدیران خودرو؛ روغن گیربکس DCT و زنجیر تایم سرویس دوره‌ای ندارن",
+      "items": [
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 10000, "months": 12 }, "noteFa": "سرویس‌های مدیران خودرو هر ۱۰۰۰۰ کیلومتر یا سالی یک بار" },
+        { "partId": "air_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "cabin_filter", "action": "replace", "normal": { "km": 20000 } },
+        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 20000 } },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 50000, "months": 24 } },
+        { "partId": "coolant", "action": "replace", "normal": { "km": 40000, "months": 24 } },
+        { "partId": "power_steering_fluid", "action": "replace", "normal": { "km": 40000, "months": 24 } }
+      ]
+    },
+    {
+      "id": "saipa-changan-cs35",
+      "makerId": "saipa",
+      "models": [{ "id": "cs35", "nameFa": "چانگان CS35" }],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای چانگان CS35 (سایپا)",
+      "items": [
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 10000, "months": 6 }, "severe": { "km": 5000, "months": 6 }, "noteFa": "فیلتر روغن هم هر سرویس" },
+        { "partId": "air_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 30000 } },
+        { "partId": "accessory_belt", "action": "replace", "normal": { "km": 40000, "months": 24 }, "noteFa": "تسمه دینام و کولر" },
+        { "partId": "coolant", "action": "replace", "normal": { "km": 40000, "months": 24 } },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 60000, "months": 42 } },
+        { "partId": "automatic_gearbox_oil", "action": "replace", "normal": { "km": 60000, "months": 42 } },
+        { "partId": "power_steering_fluid", "action": "replace", "normal": { "km": 60000, "months": 42 }, "noteFa": "اگه فرمانش هیدرولیکه" },
+        { "partId": "catalytic_converter", "action": "replace", "normal": { "km": 100000 }, "noteFa": "بازدید هر ۱۰۰۰۰ کیلومتر" }
+      ]
+    },
+    {
+      "id": "bahman-capra",
+      "makerId": "bahman",
+      "models": [{ "id": "capra", "nameFa": "کاپرا" }],
+      "confidence": "official",
+      "sourceFa": "دفترچه راهنمای کاپرا (گروه بهمن)",
+      "items": [
+        { "partId": "engine_oil", "action": "replace", "normal": { "km": 5000, "months": 6 }, "noteFa": "فیلتر روغن هم هر سرویس" },
+        { "partId": "air_filter", "action": "replace", "normal": { "km": 10000, "months": 12 }, "noteFa": "هر ۵۰۰۰ کیلومتر تمیز بشه" },
+        { "partId": "fuel_filter", "action": "replace", "normal": { "km": 10000 } },
+        { "partId": "spark_plugs", "action": "replace", "normal": { "km": 40000, "months": 24 } },
+        { "partId": "timing_belt", "action": "replace", "normal": { "km": 100000 } },
+        { "partId": "coolant", "action": "replace", "normal": { "km": 30000, "months": 24 } },
+        { "partId": "brake_fluid", "action": "replace", "normal": { "km": 20000, "months": 24 } },
+        { "partId": "power_steering_fluid", "action": "replace", "normal": { "km": 40000, "months": 24 } },
+        { "partId": "manual_gearbox_oil", "action": "replace", "normal": { "km": 20000, "months": 24 } },
+        { "partId": "differential_oil", "action": "replace", "normal": { "km": 40000, "months": 48 } }
       ]
     }
   ]

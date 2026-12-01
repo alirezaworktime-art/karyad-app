@@ -51,6 +51,24 @@ void main() {
       expect(belt.confidence, Confidence.unverified);
     });
 
+    test('puts Arisan 1 with the Peykan pickup, not the EF7 family', () {
+      expect(catalog.groupForModel('arisan')?.id, 'ikco-peykan-pickup');
+      expect(catalog.groupForModel('arisan2')?.id, 'ikco-ef7-family');
+    });
+
+    test('covers the K4M family from the Tondar 90 booklet', () {
+      for (final id in ['tondar90', 'pars-tondar', 'sandero']) {
+        final group = catalog.groupForModel(id)!;
+        expect(group.id, 'parskhodro-tondar90', reason: id);
+        expect(group.confidence, Confidence.official);
+      }
+    });
+
+    test('lists MVM models under their own maker', () {
+      final mvm = catalog.modelsOfMaker('mvm').map((m) => m.id);
+      expect(mvm, containsAll(['mvm-x22', 'mvm-x33s', 'mvm-315', 'tiggo7']));
+    });
+
     test('lists models by maker', () {
       final saipa = catalog.modelsOfMaker('saipa').map((m) => m.id);
       expect(saipa, containsAll(['quick', 'pride-131', 'shahin']));
