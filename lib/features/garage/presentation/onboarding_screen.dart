@@ -257,12 +257,14 @@ class _WelcomeStep extends StatelessWidget {
                       const _Feature(
                         icon: Icons.menu_book_outlined,
                         title: 'طبق دفترچه‌ی کارخونه',
-                        body: 'هر قطعه رو تو چه کیلومتری و تا کِی باید عوض کنی.',
+                        body:
+                            'هر قطعه رو تو چه کیلومتری و تا کِی باید عوض کنی.',
                       ),
                       const _Feature(
                         icon: Icons.notifications_active_outlined,
                         title: 'به‌موقع خبرت می‌کنیم',
-                        body: 'سرویس، بیمه و معاینه‌ی فنی، قبل از اینکه دیر بشه.',
+                        body:
+                            'سرویس، بیمه و معاینه‌ی فنی، قبل از اینکه دیر بشه.',
                       ),
                       const _Feature(
                         icon: Icons.lock_outline,

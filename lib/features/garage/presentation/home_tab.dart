@@ -47,11 +47,8 @@ class HomeTab extends StatelessWidget {
           vehicle: vehicle,
           preselected: parts,
         );
-        void newReading() => showReadingSheet(
-          context,
-          controller: controller,
-          vehicle: vehicle,
-        );
+        void newReading() =>
+            showReadingSheet(context, controller: controller, vehicle: vehicle);
 
         return ResponsiveBody(
           child: ListView(
@@ -126,8 +123,7 @@ class HomeTab extends StatelessWidget {
                   child: Column(
                     children: [
                       for (var i = 0; i < plan.later.length; i++) ...[
-                        if (i > 0)
-                          const Divider(indent: 72, endIndent: 16),
+                        if (i > 0) const Divider(indent: 72, endIndent: 16),
                         _LaterRow(
                           due: plan.later[i],
                           name: dueName(plan.later[i]),
@@ -373,7 +369,9 @@ class _CarStage extends StatelessWidget {
                 margin: const EdgeInsets.only(bottom: 2),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.07),
-                  borderRadius: const BorderRadius.all(Radius.elliptical(120, 13)),
+                  borderRadius: const BorderRadius.all(
+                    Radius.elliptical(120, 13),
+                  ),
                 ),
               ),
               CarIllustration(
@@ -541,7 +539,8 @@ class _HealthDots extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (overdue > 0) dot(overdue, const Color(0xFFFF7A6B), 'کار عقب‌افتاده'),
+        if (overdue > 0)
+          dot(overdue, const Color(0xFFFF7A6B), 'کار عقب‌افتاده'),
         if (dueSoon > 0) dot(dueSoon, BrandColors.amber, 'کار نزدیک'),
         dot(ok, const Color(0xFF5FD39A), 'کار مرتب'),
       ],
@@ -626,7 +625,9 @@ class _NextVisitCard extends StatelessWidget {
     final lead = visit.lead;
     final pace = learnedDailyKm;
     final kmLeft = km == null ? null : km - odometerKm;
-    final accent = status == DueStatus.ok ? BrandColors.violet : style.foreground;
+    final accent = status == DueStatus.ok
+        ? BrandColors.violet
+        : style.foreground;
 
     return Surface(
       padding: const EdgeInsets.all(18),
@@ -638,7 +639,10 @@ class _NextVisitCard extends StatelessWidget {
               Container(
                 width: 8,
                 height: 8,
-                decoration: BoxDecoration(color: accent, shape: BoxShape.circle),
+                decoration: BoxDecoration(
+                  color: accent,
+                  shape: BoxShape.circle,
+                ),
               ),
               const SizedBox(width: 8),
               Text(
@@ -810,7 +814,9 @@ class _LaterRow extends StatelessWidget {
                 children: [
                   Text(
                     name,
-                    style: text.bodyLarge?.copyWith(fontWeight: FontWeight.w700),
+                    style: text.bodyLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                   Text(
                     targetText(due, short: true),
