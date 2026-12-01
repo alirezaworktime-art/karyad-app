@@ -233,7 +233,7 @@ void main() {
   ) async {
     final controller = await _pumpApp(tester);
     await _tap(tester, find.text('شروع کنیم'));
-    await tester.enterText(find.byKey(const Key('model-search')), 'ام وی ام');
+    await tester.enterText(find.byKey(const Key('model-search')), 'لاماری');
     await tester.pumpAndSettle();
     expect(find.textContaining('این مدل رو هنوز نداریم'), findsOneWidget);
     await _tap(tester, find.byKey(const Key('other-model')));
