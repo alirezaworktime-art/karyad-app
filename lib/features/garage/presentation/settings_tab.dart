@@ -149,8 +149,7 @@ class SettingsTab extends StatelessWidget {
                     ? _SettingRow(
                         icon: Icons.notifications_off_outlined,
                         title: 'رو سایت اعلان نداریم',
-                        subtitle:
-                            'برای اینکه هر شب و به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
+                        subtitle: 'برای اینکه هر شب و به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
                         trailing: TextButton(
                           onPressed: () => launchUrl(Links.androidApk),
                           child: const Text('دانلود'),

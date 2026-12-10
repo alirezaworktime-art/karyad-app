@@ -183,21 +183,23 @@ void main() {
     );
   });
 
-  test('today\'s distance becomes a reading from yesterday\'s number',
-      () async {
-    final car = await garage.addVehicle(
-      modelId: 'quick',
-      usage: VehicleUsage.personal,
-      currentKm: 30000,
-    );
-    now = DateTime(2026, 11, 28, 21);
-    expect(await garage.addTodayDistance(car.id, 40), isTrue);
-    expect(garage.activeVehicle!.lastReading.km, 30040);
-    // Corrected later the same evening: still counted from yesterday.
-    expect(await garage.addTodayDistance(car.id, 55), isTrue);
-    expect(garage.activeVehicle!.lastReading.km, 30055);
-    expect(await garage.addTodayDistance(car.id, 10), isFalse);
-  });
+  test(
+    'today\'s distance becomes a reading from yesterday\'s number',
+    () async {
+      final car = await garage.addVehicle(
+        modelId: 'quick',
+        usage: VehicleUsage.personal,
+        currentKm: 30000,
+      );
+      now = DateTime(2026, 11, 28, 21);
+      expect(await garage.addTodayDistance(car.id, 40), isTrue);
+      expect(garage.activeVehicle!.lastReading.km, 30040);
+      // Corrected later the same evening: still counted from yesterday.
+      expect(await garage.addTodayDistance(car.id, 55), isTrue);
+      expect(garage.activeVehicle!.lastReading.km, 30055);
+      expect(await garage.addTodayDistance(car.id, 10), isFalse);
+    },
+  );
 
   test('sorted by time and capped', () async {
     for (var i = 0; i < 12; i++) {

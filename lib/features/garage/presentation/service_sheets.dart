@@ -96,10 +96,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
 
   static const _quickDistances = [0, 20, 50, 100, 200];
 
-  int get _base => widget.vehicle.kmAfterDrivingOn(
-    widget.controller.now,
-    0,
-  );
+  int get _base => widget.vehicle.kmAfterDrivingOn(widget.controller.now, 0);
 
   @override
   void dispose() {
@@ -116,7 +113,9 @@ class _ReadingSheetState extends State<_ReadingSheet> {
         return;
       }
       if (value > 2000) {
-        setState(() => _error = 'بیشتر از ۲٬۰۰۰ کیلومتر؟ عدد کیلومترشمار رو بزن');
+        setState(
+          () => _error = 'بیشتر از ۲٬۰۰۰ کیلومتر؟ عدد کیلومترشمار رو بزن',
+        );
         return;
       }
       final ok = await widget.controller.addTodayDistance(

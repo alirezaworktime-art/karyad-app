@@ -40,11 +40,7 @@ class _HomeShellState extends State<HomeShell> {
     final vehicle = widget.controller.activeVehicle;
     if (vehicle == null) return;
     setState(() => _tab = 0);
-    showReadingSheet(
-      context,
-      controller: widget.controller,
-      vehicle: vehicle,
-    );
+    showReadingSheet(context, controller: widget.controller, vehicle: vehicle);
   }
 
   @override
