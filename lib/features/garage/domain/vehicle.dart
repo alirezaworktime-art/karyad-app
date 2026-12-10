@@ -152,11 +152,36 @@ class Vehicle {
   /// Km per day learned from the user's own readings, or null until there
   /// are at least a week and some distance between the first and last one.
   /// Only used to say roughly *when* a km target will be reached.
+  /// How far the car goes in a day, measured from the user's own readings.
+  ///
+  /// Uses the last two months when they span at least a week, so a change
+  /// of habit (a new job, a taxi shift) shows up quickly; otherwise the whole
+  /// history. Null until a week of readings exists: no guessing.
   double? get learnedDailyKm {
-    final days = lastReading.date.difference(firstReading.date).inDays;
-    final km = lastReading.km - firstReading.km;
-    if (days < 7 || km <= 0) return null;
-    return km / days;
+    final last = lastReading;
+    final windowStart = last.date.subtract(const Duration(days: 60));
+    final recent = readings.firstWhere(
+      (r) => !r.date.isBefore(windowStart),
+      orElse: () => firstReading,
+    );
+    for (final from in [recent, firstReading]) {
+      final days = last.date.difference(from.date).inDays;
+      final km = last.km - from.km;
+      if (days >= 7 && km >= 0) return km / days;
+    }
+    return null;
+  }
+
+  /// Odometer after driving [distanceKm] on [day]: the last reading from
+  /// before that day plus the distance (the first reading when every
+  /// reading is from that day).
+  int kmAfterDrivingOn(DateTime day, int distanceKm) {
+    final start = DateTime(day.year, day.month, day.day);
+    final before = readings.lastWhere(
+      (r) => r.date.isBefore(start),
+      orElse: () => firstReading,
+    );
+    return before.km + distanceKm;
   }
 
   Vehicle copyWith({

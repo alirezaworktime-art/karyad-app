@@ -28,7 +28,11 @@ class LocalNotificationScheduler implements ReminderScheduler {
     ),
   );
 
-  static Future<LocalNotificationScheduler> create() async {
+  /// [onTap] gets the key of a tapped reminder, including the one that
+  /// launched the app.
+  static Future<LocalNotificationScheduler> create({
+    void Function(String key)? onTap,
+  }) async {
     tz_data.initializeTimeZones();
     // Iran has had no daylight saving since 2022; the instant we schedule
     // comes from the device clock either way.
@@ -38,7 +42,16 @@ class LocalNotificationScheduler implements ReminderScheduler {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: (response) {
+        final key = response.payload;
+        if (key != null) onTap?.call(key);
+      },
     );
+    final launch = await plugin.getNotificationAppLaunchDetails();
+    final key = launch?.notificationResponse?.payload;
+    if ((launch?.didNotificationLaunchApp ?? false) && key != null) {
+      onTap?.call(key);
+    }
     return LocalNotificationScheduler._(plugin);
   }
 

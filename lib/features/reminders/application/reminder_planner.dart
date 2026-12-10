@@ -26,18 +26,34 @@ class ScheduledReminder {
 /// Phones can only wake us at a time, not at a km, so:
 /// * date limits (service due dates, document expiries) are reminded a week
 ///   before and on the day — documents a month before as well;
-/// * km limits depend on the odometer, so we ask for a fresh reading when
-///   the last one gets old; the in-app plan does the rest.
+/// * km limits depend on the odometer, so every evening we ask how far the
+///   car went (the daily check-in). With a week of answers we know the
+///   user's own pace and also warn a few days before the km limit arrives;
+/// * with the daily check-in off, we only ask for a reading when the last
+///   one gets old.
 class ReminderPlanner {
-  const ReminderPlanner({this.hour = 10, this.readingHour = 19, this.max = 48});
+  const ReminderPlanner({
+    this.hour = 10,
+    this.readingHour = 19,
+    this.checkInDays = 10,
+    this.max = 48,
+  });
 
   /// Local hour for date reminders, and for odometer prompts (evening, when
   /// people are back home with the car).
   final int hour;
   final int readingHour;
 
+  /// How many evenings ahead to schedule the check-in. Every app change
+  /// reschedules, so this only matters if the app isn't opened for a while.
+  final int checkInDays;
+
   /// Android limits pending alarms per app; stay well under it.
   final int max;
+
+  /// Notification keys that should open the odometer entry when tapped.
+  static bool asksForReading(String key) =>
+      key.startsWith('daily:') || key.endsWith(':reading');
 
   List<ScheduledReminder> plan(GarageController garage) {
     final now = garage.now;
@@ -66,6 +82,33 @@ class ReminderPlanner {
         }
       }
 
+      // The km limit, at the user's own measured pace. Only when it comes
+      // before the date limit; otherwise the date reminders above cover it.
+      final dueKm = visit?.dueKm;
+      final pace = vehicle.learnedDailyKm;
+      if (visit != null && dueKm != null && pace != null && pace > 0) {
+        final last = vehicle.lastReading;
+        final days = ((dueKm - last.km) / pace).ceil();
+        final reach = _at(last.date, days < 0 ? 0 : days, 0);
+        if (dueDate == null || reach.isBefore(dueDate)) {
+          final km = PersianFormat.number(dueKm);
+          for (final daysBefore in const [3, 0]) {
+            reminders.add(
+              ScheduledReminder(
+                key: '${vehicle.id}:pace:$daysBefore',
+                when: _at(reach, -daysBefore, hour),
+                title: daysBefore == 0
+                    ? '$name همین روزا به $km کیلومتر می‌رسه'
+                    : 'حدود ۳ روز دیگه سرویس $name می‌رسه',
+                body:
+                    'با رانندگی این روزات حدود ${PersianFormat.date(reach)} '
+                    'به $km کیلومتر می‌رسی. یه وقت تعویض‌روغنی بذار.',
+              ),
+            );
+          }
+        }
+      }
+
       for (final document in VehicleDocument.values) {
         final expiry = vehicle.documentExpiry[document];
         if (expiry == null) continue;
@@ -87,17 +130,23 @@ class ReminderPlanner {
         }
       }
 
-      final staleAfter = vehicle.usage == VehicleUsage.work ? 7 : 14;
-      var prompt = _at(vehicle.lastReading.date, staleAfter, readingHour);
-      if (!prompt.isAfter(now)) prompt = _at(now, 1, readingHour);
-      reminders.add(
-        ScheduledReminder(
-          key: '${vehicle.id}:reading',
-          when: prompt,
-          title: 'کیلومترشمار $name چند شده؟',
-          body: 'یه عدد بزن که بدونیم سرویس بعدی کِی می‌رسه.',
-        ),
-      );
+      if (!garage.dailyCheckIn) {
+        final staleAfter = vehicle.usage == VehicleUsage.work ? 7 : 14;
+        var prompt = _at(vehicle.lastReading.date, staleAfter, readingHour);
+        if (!prompt.isAfter(now)) prompt = _at(now, 1, readingHour);
+        reminders.add(
+          ScheduledReminder(
+            key: '${vehicle.id}:reading',
+            when: prompt,
+            title: 'کیلومترشمار $name چند شده؟',
+            body: 'یه عدد بزن که بدونیم سرویس بعدی کِی می‌رسه.',
+          ),
+        );
+      }
+    }
+
+    if (garage.dailyCheckIn && garage.vehicles.isNotEmpty) {
+      reminders.addAll(_checkIns(garage));
     }
 
     final upcoming = [
@@ -105,6 +154,30 @@ class ReminderPlanner {
         if (r.when.isAfter(now)) r,
     ]..sort((a, b) => a.when.compareTo(b.when));
     return upcoming.take(max).toList();
+  }
+
+  /// One question per evening for all cars together, so two cars don't
+  /// mean two notifications. Tonight is skipped when every car already has
+  /// today's number.
+  List<ScheduledReminder> _checkIns(GarageController garage) {
+    final now = garage.now;
+    final hour = garage.dailyCheckInHour;
+    final single = garage.vehicles.length == 1;
+    final name = single ? garage.displayName(garage.vehicles.first) : null;
+    final doneToday = garage.vehicles.every(garage.hasReadingToday);
+    return [
+      for (var day = doneToday ? 1 : 0; day <= checkInDays; day++)
+        ScheduledReminder(
+          key: 'daily:${_at(now, day, 0).toIso8601String().substring(0, 10)}',
+          when: _at(now, day, hour),
+          title: single
+              ? 'امروز با $name چقدر رفتی؟'
+              : 'امروز چقدر رانندگی کردی؟',
+          body: day < checkInDays
+              ? 'یه عدد بزن، حتی صفر. هر چی دقیق‌تر، یادآور سرویس به‌موقع‌تر.'
+              : 'چند روزه سر نزدی؛ کیلومترشمار رو بزن که یادآورها عقب نمونن.',
+        ),
+    ];
   }
 
   static DateTime _at(DateTime day, int addDays, int hour) {

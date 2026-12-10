@@ -3,12 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../features/garage/application/garage_controller.dart';
 import '../features/garage/presentation/home_shell.dart';
 import '../features/garage/presentation/onboarding_screen.dart';
+import 'app_intents.dart';
 import 'theme.dart';
 
 class KaryadApp extends StatelessWidget {
-  const KaryadApp({super.key, required this.controller});
+  KaryadApp({super.key, required this.controller, AppIntents? intents})
+    : intents = intents ?? AppIntents();
 
   final GarageController controller;
+  final AppIntents intents;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +33,7 @@ class KaryadApp extends StatelessWidget {
             );
           }
           return controller.isOnboarded
-              ? HomeShell(controller: controller)
+              ? HomeShell(controller: controller, intents: intents)
               : OnboardingScreen(controller: controller);
         },
       ),

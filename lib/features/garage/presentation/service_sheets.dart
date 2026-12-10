@@ -85,9 +85,21 @@ class _ReadingSheet extends StatefulWidget {
   State<_ReadingSheet> createState() => _ReadingSheetState();
 }
 
+/// Two ways to say how far the car went: today's distance (quick chips,
+/// one tap in the evening) or the odometer number itself.
+enum _ReadingMode { today, odometer }
+
 class _ReadingSheetState extends State<_ReadingSheet> {
   final _km = TextEditingController();
+  var _mode = _ReadingMode.today;
   String? _error;
+
+  static const _quickDistances = [0, 20, 50, 100, 200];
+
+  int get _base => widget.vehicle.kmAfterDrivingOn(
+    widget.controller.now,
+    0,
+  );
 
   @override
   void dispose() {
@@ -95,31 +107,55 @@ class _ReadingSheetState extends State<_ReadingSheet> {
     super.dispose();
   }
 
-  Future<void> _save() async {
-    final km = PersianFormat.parseInt(_km.text);
+  Future<void> _save([int? quick]) async {
+    final value = quick ?? PersianFormat.parseInt(_km.text);
     final last = widget.vehicle.lastReading.km;
-    if (km == null) {
-      setState(() => _error = 'عدد کیلومترشمار رو بنویس');
-      return;
-    }
-    if (km < last) {
-      setState(
-        () => _error =
-            'از عدد قبلی (${PersianFormat.number(last)}) کمتره؛ یه بار دیگه نگاه کن.',
+    if (_mode == _ReadingMode.today) {
+      if (value == null) {
+        setState(() => _error = 'چند کیلومتر رفتی؟ اگه نرفتی، «نرفتم» رو بزن');
+        return;
+      }
+      if (value > 2000) {
+        setState(() => _error = 'بیشتر از ۲٬۰۰۰ کیلومتر؟ عدد کیلومترشمار رو بزن');
+        return;
+      }
+      final ok = await widget.controller.addTodayDistance(
+        widget.vehicle.id,
+        value,
       );
-      return;
+      if (!ok) {
+        setState(
+          () => _error =
+              'امروز عدد ${PersianFormat.number(last)} رو زدی؛ '
+              'از «عدد کیلومترشمار» درستش کن.',
+        );
+        return;
+      }
+    } else {
+      if (value == null) {
+        setState(() => _error = 'عدد کیلومترشمار رو بنویس');
+        return;
+      }
+      if (value < last) {
+        setState(
+          () => _error =
+              'از عدد قبلی (${PersianFormat.number(last)}) کمتره؛ یه بار دیگه نگاه کن.',
+        );
+        return;
+      }
+      if (value - last > _suspiciousJumpKm &&
+          !await _confirmLargeJump(context, last, value)) {
+        return;
+      }
+      await widget.controller.addReading(widget.vehicle.id, value);
     }
-    if (km - last > _suspiciousJumpKm &&
-        !await _confirmLargeJump(context, last, km)) {
-      return;
-    }
-    await widget.controller.addReading(widget.vehicle.id, km);
     if (mounted) Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final today = _mode == _ReadingMode.today;
     return Padding(
       padding: _sheetPadding(context),
       child: Column(
@@ -127,25 +163,69 @@ class _ReadingSheetState extends State<_ReadingSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'کیلومترشمار الان چنده؟',
+            today ? 'امروز چقدر رفتی؟' : 'کیلومترشمار الان چنده؟',
             style: text.titleLarge?.copyWith(fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 4),
           Text(
-            'عدد قبلی: ${PersianFormat.km(widget.vehicle.lastReading.km)}',
+            today
+                ? 'هر شب یه عدد، تا بدونیم دقیقاً کِی سرویست می‌رسه.'
+                : 'عدد قبلی: ${PersianFormat.km(widget.vehicle.lastReading.km)}',
             style: text.bodyMedium?.copyWith(color: BrandColors.muted),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
+          SegmentedButton<_ReadingMode>(
+            showSelectedIcon: false,
+            segments: const [
+              ButtonSegment(
+                value: _ReadingMode.today,
+                label: Text('کارکرد امروز'),
+              ),
+              ButtonSegment(
+                value: _ReadingMode.odometer,
+                label: Text('عدد کیلومترشمار'),
+              ),
+            ],
+            selected: {_mode},
+            onSelectionChanged: (s) => setState(() {
+              _mode = s.first;
+              _error = null;
+              _km.clear();
+            }),
+          ),
+          const SizedBox(height: 14),
+          if (today) ...[
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final d in _quickDistances)
+                  ActionChip(
+                    key: Key('today-$d'),
+                    label: Text(
+                      d == 0 ? 'نرفتم' : '${PersianFormat.number(d)} کیلومتر',
+                    ),
+                    onPressed: () => _save(d),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 12),
+          ],
           TextField(
-            key: const Key('reading-km'),
+            key: Key(today ? 'today-km' : 'reading-km'),
             controller: _km,
-            autofocus: true,
+            autofocus: !today,
             keyboardType: TextInputType.number,
             style: text.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             onChanged: (_) => setState(() => _error = null),
             onSubmitted: (_) => _save(),
             decoration: InputDecoration(
+              hintText: today ? 'یا خودت بنویس' : null,
               suffixText: 'کیلومتر',
+              helperText: today
+                  ? 'کیلومترشمار می‌شه حدود '
+                        '${PersianFormat.number(_base + (PersianFormat.parseInt(_km.text) ?? 0))}'
+                  : null,
               errorText: _error,
               errorMaxLines: 2,
             ),

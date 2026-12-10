@@ -76,6 +76,40 @@ class GarageController extends ChangeNotifier {
   Future<void> setRemindersEnabled(bool on) =>
       _commit(_data.copyWith(remindersEnabled: on));
 
+  /// The evening question "how far did you drive today?".
+  bool get dailyCheckIn => _data.dailyCheckIn;
+  int get dailyCheckInHour => _data.dailyCheckInHour;
+
+  Future<void> setDailyCheckIn(bool on) =>
+      _commit(_data.copyWith(dailyCheckIn: on));
+
+  Future<void> setDailyCheckInHour(int hour) {
+    if (hour < 0 || hour > 23) throw RangeError.range(hour, 0, 23, 'hour');
+    return _commit(_data.copyWith(dailyCheckInHour: hour));
+  }
+
+  /// Records "I drove [distanceKm] today" as an odometer reading: the last
+  /// reading from before today plus the distance. Returns false when that
+  /// would be below a reading already entered today (the odometer is the
+  /// truth then), or the distance is negative.
+  Future<bool> addTodayDistance(String vehicleId, int distanceKm) async {
+    if (distanceKm < 0) return false;
+    final vehicle = _vehicle(vehicleId);
+    final km = vehicle.kmAfterDrivingOn(_clock(), distanceKm);
+    if (km < vehicle.lastReading.km) return false;
+    await addReading(vehicleId, km);
+    return true;
+  }
+
+  /// Whether the car already has a reading dated today.
+  bool hasReadingToday(Vehicle vehicle) {
+    final today = _clock();
+    final last = vehicle.lastReading.date;
+    return last.year == today.year &&
+        last.month == today.month &&
+        last.day == today.day;
+  }
+
   /// Name to show for a car: its nickname, else the model name.
   String displayName(Vehicle vehicle) =>
       vehicle.nickname ?? catalog.model(vehicle.modelId)?.nameFa ?? '';
@@ -117,6 +151,8 @@ class GarageController extends ChangeNotifier {
             ? remaining.first.id
             : _data.activeVehicleId,
         remindersEnabled: _data.remindersEnabled,
+        dailyCheckIn: _data.dailyCheckIn,
+        dailyCheckInHour: _data.dailyCheckInHour,
       ),
     );
   }

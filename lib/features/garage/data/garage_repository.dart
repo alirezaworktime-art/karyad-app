@@ -12,7 +12,12 @@ class GarageData {
     this.records = const [],
     this.activeVehicleId,
     this.remindersEnabled = true,
+    this.dailyCheckIn = true,
+    this.dailyCheckInHour = defaultCheckInHour,
   });
+
+  /// Evening, when most people are home and the day's driving is done.
+  static const defaultCheckInHour = 21;
 
   final bool onboarded;
   final List<Vehicle> vehicles;
@@ -24,18 +29,26 @@ class GarageData {
   /// Whether to show reminders as phone notifications.
   final bool remindersEnabled;
 
+  /// Whether to ask every day how far the car went, and at which hour.
+  final bool dailyCheckIn;
+  final int dailyCheckInHour;
+
   GarageData copyWith({
     bool? onboarded,
     List<Vehicle>? vehicles,
     List<ServiceRecord>? records,
     String? activeVehicleId,
     bool? remindersEnabled,
+    bool? dailyCheckIn,
+    int? dailyCheckInHour,
   }) => GarageData(
     onboarded: onboarded ?? this.onboarded,
     vehicles: vehicles ?? this.vehicles,
     records: records ?? this.records,
     activeVehicleId: activeVehicleId ?? this.activeVehicleId,
     remindersEnabled: remindersEnabled ?? this.remindersEnabled,
+    dailyCheckIn: dailyCheckIn ?? this.dailyCheckIn,
+    dailyCheckInHour: dailyCheckInHour ?? this.dailyCheckInHour,
   );
 
   Map<String, Object?> toJson() => {
@@ -43,6 +56,8 @@ class GarageData {
     'onboarded': onboarded,
     'activeVehicleId': activeVehicleId,
     'remindersEnabled': remindersEnabled,
+    'dailyCheckIn': dailyCheckIn,
+    'dailyCheckInHour': dailyCheckInHour,
     'vehicles': [for (final v in vehicles) v.toJson()],
     'records': [for (final r in records) r.toJson()],
   };
@@ -51,6 +66,11 @@ class GarageData {
     onboarded: json['onboarded'] as bool? ?? false,
     activeVehicleId: json['activeVehicleId'] as String?,
     remindersEnabled: json['remindersEnabled'] as bool? ?? true,
+    dailyCheckIn: json['dailyCheckIn'] as bool? ?? true,
+    dailyCheckInHour: switch (json['dailyCheckInHour']) {
+      final int h when h >= 0 && h < 24 => h,
+      _ => defaultCheckInHour,
+    },
     vehicles: [
       for (final raw in json['vehicles'] as List<Object?>? ?? const [])
         Vehicle.fromJson(raw as Map<String, Object?>),

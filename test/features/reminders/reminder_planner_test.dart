@@ -98,7 +98,9 @@ void main() {
     expect(planner.plan(garage).every((r) => r.when.isAfter(now)), isTrue);
   });
 
-  test('an odometer prompt comes when the reading gets old', () async {
+  test('with the daily check-in off, a prompt comes when the reading '
+      'gets old', () async {
+    await garage.setDailyCheckIn(false);
     final personal = await garage.addVehicle(
       modelId: 'quick',
       usage: VehicleUsage.personal,
@@ -117,6 +119,84 @@ void main() {
     now = DateTime(2027, 2, 1, 12);
     final later = {for (final r in planner.plan(garage)) r.key: r.when};
     expect(later['${personal.id}:reading'], DateTime(2027, 2, 2, 19));
+  });
+
+  test('asks every evening, once for all cars', () async {
+    await garage.addVehicle(
+      modelId: 'quick',
+      usage: VehicleUsage.personal,
+      currentKm: 30000,
+    );
+    await garage.addVehicle(
+      modelId: 'dena-plus',
+      usage: VehicleUsage.work,
+      currentKm: 90000,
+    );
+    // Both cars were just added, so tonight is already answered.
+    final daily = planner
+        .plan(garage)
+        .where((r) => r.key.startsWith('daily:'))
+        .toList();
+    expect(daily, hasLength(10));
+    expect(daily.first.key, 'daily:2026-11-28');
+    expect(daily.first.when, DateTime(2026, 11, 28, 21));
+    expect(daily.first.title, 'امروز چقدر رانندگی کردی؟');
+    expect(ReminderPlanner.asksForReading(daily.first.key), isTrue);
+    expect(keys().where((k) => k.endsWith(':reading')), isEmpty);
+
+    // The next day, nothing entered yet: tonight is asked too, at the
+    // hour the user picked.
+    now = DateTime(2026, 11, 28, 9);
+    await garage.setDailyCheckInHour(20);
+    final next = planner.plan(garage).where((r) => r.key.startsWith('daily:'));
+    expect(next.first.when, DateTime(2026, 11, 28, 20));
+  });
+
+  test('warns before the km limit at the measured pace', () async {
+    final car = await garage.addVehicle(
+      modelId: 'quick',
+      usage: VehicleUsage.personal,
+      currentKm: 30000,
+    );
+    // 100 km a day for a week.
+    now = DateTime(2026, 12, 4, 8);
+    await garage.addReading(car.id, 30700);
+    final visit = garage.planFor(garage.activeVehicle!)!.nextVisit!;
+    final days = ((visit.dueKm! - 30700) / 100).ceil();
+    final reach = DateTime(2026, 12, 4 + (days < 0 ? 0 : days), 10);
+    final byKey = {for (final r in planner.plan(garage)) r.key: r.when};
+    if (visit.dueDate == null || reach.isBefore(visit.dueDate!)) {
+      expect(byKey['${car.id}:pace:0'], reach);
+    } else {
+      expect(byKey.keys.where((k) => k.contains(':pace:')), isEmpty);
+    }
+
+    // With no pace yet (a single day of readings) there is no guess.
+    final fresh = await garage.addVehicle(
+      modelId: 'dena-plus',
+      usage: VehicleUsage.personal,
+      currentKm: 50000,
+    );
+    expect(
+      planner.plan(garage).where((r) => r.key.startsWith('${fresh.id}:pace')),
+      isEmpty,
+    );
+  });
+
+  test('today\'s distance becomes a reading from yesterday\'s number',
+      () async {
+    final car = await garage.addVehicle(
+      modelId: 'quick',
+      usage: VehicleUsage.personal,
+      currentKm: 30000,
+    );
+    now = DateTime(2026, 11, 28, 21);
+    expect(await garage.addTodayDistance(car.id, 40), isTrue);
+    expect(garage.activeVehicle!.lastReading.km, 30040);
+    // Corrected later the same evening: still counted from yesterday.
+    expect(await garage.addTodayDistance(car.id, 55), isTrue);
+    expect(garage.activeVehicle!.lastReading.km, 30055);
+    expect(await garage.addTodayDistance(car.id, 10), isFalse);
   });
 
   test('sorted by time and capped', () async {

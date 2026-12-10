@@ -184,6 +184,29 @@ void main() {
     expect(find.text('بیمه‌ی شخص ثالث امروز تموم می‌شه'), findsOneWidget);
   });
 
+  testWidgets('evening check-in: one tap for today\'s distance', (
+    tester,
+  ) async {
+    final controller = await _pumpApp(tester);
+    await _tap(tester, find.text('شروع کنیم'));
+    await _pickModel(tester, 'کوییک', 'کوییک');
+    await tester.enterText(find.byKey(const Key('current-km')), '30000');
+    await _tap(tester, find.text('برچسب ندارم'));
+    await _continueAndSkipHistory(tester);
+
+    await _tap(tester, find.text('ثبت کیلومتر'));
+    expect(find.text('امروز چقدر رفتی؟'), findsOneWidget);
+    await _tap(tester, find.byKey(const Key('today-50')));
+    expect(controller.activeVehicle!.lastReading.km, 30050);
+
+    // The odometer number still works for whoever prefers it.
+    await _tap(tester, find.text('ثبت کیلومتر'));
+    await _tap(tester, find.text('عدد کیلومترشمار'));
+    await tester.enterText(find.byKey(const Key('reading-km')), '30120');
+    await _tap(tester, find.text('ذخیره'));
+    expect(controller.activeVehicle!.lastReading.km, 30120);
+  });
+
   testWidgets('adding a second car and switching between them', (tester) async {
     final controller = await _pumpApp(tester);
     await _tap(tester, find.text('شروع کنیم'));

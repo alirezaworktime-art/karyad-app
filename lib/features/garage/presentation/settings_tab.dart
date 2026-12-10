@@ -1,7 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/config/links.dart';
 import '../../../core/format/persian_format.dart';
 import '../../../core/ui/responsive_body.dart';
 import '../../catalog/domain/catalog.dart';
@@ -144,20 +146,92 @@ class SettingsTab extends StatelessWidget {
               const SectionTitle('اعلان‌ها'),
               Surface(
                 child: kIsWeb
-                    ? const _SettingRow(
+                    ? _SettingRow(
                         icon: Icons.notifications_off_outlined,
                         title: 'رو سایت اعلان نداریم',
-                        subtitle: 'برای اینکه به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
-                      )
-                    : _SettingSwitch(
-                        key: const Key('reminders-switch'),
-                        icon: Icons.notifications_active_outlined,
-                        title: 'با اعلان یادم بنداز',
                         subtitle:
-                            'یه هفته قبل از سرویس، قبل از تموم شدن بیمه و معاینه، '
-                            'و وقتی مدتیه کیلومترشمار رو نزدی',
-                        value: controller.remindersEnabled,
-                        onChanged: controller.setRemindersEnabled,
+                            'برای اینکه هر شب و به‌موقع یادت بندازیم، اپ اندرویدش رو نصب کن.',
+                        trailing: TextButton(
+                          onPressed: () => launchUrl(Links.androidApk),
+                          child: const Text('دانلود'),
+                        ),
+                      )
+                    : Column(
+                        children: [
+                          _SettingSwitch(
+                            key: const Key('reminders-switch'),
+                            icon: Icons.notifications_active_outlined,
+                            title: 'با اعلان یادم بنداز',
+                            subtitle:
+                                'یه هفته قبل از سرویس، و قبل از تموم شدن '
+                                'بیمه و معاینه',
+                            value: controller.remindersEnabled,
+                            onChanged: controller.setRemindersEnabled,
+                          ),
+                          if (controller.remindersEnabled) ...[
+                            const Divider(height: 24),
+                            _SettingSwitch(
+                              key: const Key('daily-checkin-switch'),
+                              icon: Icons.nightlight_outlined,
+                              title: 'هر شب بپرس امروز چقدر رفتم',
+                              subtitle:
+                                  'با یه عدد در روز، یادآور سرویس درست '
+                                  'چند روز قبلش میاد',
+                              value: controller.dailyCheckIn,
+                              onChanged: controller.setDailyCheckIn,
+                            ),
+                            if (controller.dailyCheckIn)
+                              Align(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: PopupMenuButton<int>(
+                                  key: const Key('daily-checkin-hour'),
+                                  initialValue: controller.dailyCheckInHour,
+                                  onSelected: controller.setDailyCheckInHour,
+                                  itemBuilder: (_) => [
+                                    for (final h in const [
+                                      17,
+                                      18,
+                                      19,
+                                      20,
+                                      21,
+                                      22,
+                                      23,
+                                    ])
+                                      PopupMenuItem(
+                                        value: h,
+                                        child: Text(
+                                          'ساعت ${PersianFormat.number(h)}',
+                                        ),
+                                      ),
+                                  ],
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      vertical: 12,
+                                      horizontal: 4,
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Icon(
+                                          Icons.schedule,
+                                          size: 18,
+                                          color: BrandColors.violet,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          'ساعت ${PersianFormat.number(controller.dailyCheckInHour)}',
+                                          style: const TextStyle(
+                                            color: BrandColors.violet,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ],
                       ),
               ),
               const SizedBox(height: 24),

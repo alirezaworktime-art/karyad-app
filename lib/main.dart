@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app/app.dart';
+import 'app/app_intents.dart';
 import 'features/catalog/data/catalog_repository.dart';
 import 'features/garage/application/garage_controller.dart';
 import 'features/garage/data/garage_repository.dart';
@@ -17,18 +18,26 @@ Future<void> main() async {
     repository: PreferencesGarageRepository(prefs),
     catalog: catalog,
   );
-  runApp(KaryadApp(controller: controller));
+  final intents = AppIntents();
+  runApp(KaryadApp(controller: controller, intents: intents));
   await controller.load();
-  ReminderSync(garage: controller, scheduler: await _scheduler()).start();
+  final scheduler = await _scheduler(
+    onTap: (key) {
+      if (ReminderPlanner.asksForReading(key)) intents.requestReading();
+    },
+  );
+  ReminderSync(garage: controller, scheduler: scheduler).start();
 }
 
 /// Phone notifications on Android; browsers can't schedule them.
-Future<ReminderScheduler> _scheduler() async {
+Future<ReminderScheduler> _scheduler({
+  required void Function(String key) onTap,
+}) async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
     return const NoopReminderScheduler();
   }
   try {
-    return await LocalNotificationScheduler.create();
+    return await LocalNotificationScheduler.create(onTap: onTap);
   } on Object {
     return const NoopReminderScheduler();
   }

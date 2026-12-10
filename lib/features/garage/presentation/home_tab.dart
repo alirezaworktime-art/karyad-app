@@ -1,6 +1,9 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/theme.dart';
+import '../../../core/config/links.dart';
 import '../../../core/format/persian_format.dart';
 import '../../../core/ui/responsive_body.dart';
 import '../../catalog/domain/catalog.dart';
@@ -86,6 +89,10 @@ class HomeTab extends StatelessWidget {
                 onNewReading: newReading,
                 onLogVisit: logVisit,
               ),
+              if (kIsWeb) ...[
+                const SizedBox(height: 12),
+                const _GetTheAppBanner(),
+              ],
               if (controller.readingIsStale(vehicle)) ...[
                 const SizedBox(height: 12),
                 _ReadingPrompt(onTap: newReading),
@@ -986,6 +993,38 @@ class _DocumentTile extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: text.bodySmall?.copyWith(color: BrandColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// On the website: notifications need the Android app.
+class _GetTheAppBanner extends StatelessWidget {
+  const _GetTheAppBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Surface(
+      color: BrandColors.violetLight,
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+      child: Row(
+        children: [
+          const Icon(Icons.android, color: BrandColors.violet),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              'اپ اندروید رو نصب کن تا هر شب و قبل از سرویس خبرت کنیم.',
+              style: text.bodyMedium?.copyWith(color: BrandColors.violetDark),
+            ),
+          ),
+          const SizedBox(width: 8),
+          FilledButton(
+            onPressed: () => launchUrl(Links.androidApk),
+            style: FilledButton.styleFrom(minimumSize: const Size(72, 44)),
+            child: const Text('دانلود'),
           ),
         ],
       ),
