@@ -105,8 +105,17 @@ web uses a no-op scheduler.
 
 - Service due date: a week before and on the day, at 10:00.
 - Insurance / inspection: 30 days, 7 days and the day before, at 10:00.
-- Odometer: when the last reading is 14 days old (7 for work cars), at
-  19:00, since km targets can only be checked with a fresh reading.
+- Daily check-in (on by default, 21:00, hour adjustable): one
+  notification per evening for all cars, "how far did you drive today?",
+  scheduled 10 evenings ahead and skipped tonight once every car has
+  today's number. Tapping it opens the entry sheet (`AppIntents`).
+  Today's distance is added to the last reading from before today.
+- Km limit by pace: `Vehicle.learnedDailyKm` (the user's own readings,
+  last 60 days if they span a week) predicts the day the km target is
+  reached; 3 days before and on that day, only when it comes before the
+  date limit. No week of readings, no prediction.
+- With the check-in off: an odometer prompt when the last reading is
+  14 days old (7 for work cars), at 19:00.
 - At most 48 pending, soonest first; past times are dropped.
 
 ## Several cars
