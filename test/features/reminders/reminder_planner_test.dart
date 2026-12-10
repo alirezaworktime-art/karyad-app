@@ -159,7 +159,7 @@ void main() {
       currentKm: 30000,
     );
     // 100 km a day for a week.
-    now = DateTime(2026, 12, 4, 8);
+    now = DateTime(2026, 12, 4, 13);
     await garage.addReading(car.id, 30700);
     final visit = garage.planFor(garage.activeVehicle!)!.nextVisit!;
     final days = ((visit.dueKm! - 30700) / 100).ceil();
